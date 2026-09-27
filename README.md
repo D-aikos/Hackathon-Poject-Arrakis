@@ -8,10 +8,10 @@
 
 | Field | Value |
 |---|---|
-| **Team Name** | [Your Team Name] |
+| **Team Name** | The_Exploiters |
 | **Track** | [AI / DevOps / Sustainability / Open] |
-| **Team Lead** | [Name] — [email@ibm.com] |
-| **Members** | [Name 1], [Name 2], [Name 3] |
+| **Team Lead** | Dhaval — dhaval.btmtcs1242911@nfsu.ac.in |
+| **Members** | Abhinav, Dheemanath, Tanmay |
 
 ---
 
