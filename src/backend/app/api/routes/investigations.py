@@ -1,20 +1,23 @@
-from fastapi import APIRouter, BackgroundTasks, HTTPException
+from fastapi import APIRouter, HTTPException, BackgroundTasks
+from .cases import repo
 from src.backend.app.schemas.investigation import InvestigationResult
 from src.backend.app.services.investigation_service import InvestigationService
-
-from .cases import repo
 
 router = APIRouter()
 service = InvestigationService(repo)
 
 @router.post("/{case_id}/investigate")
-def start_investigation(case_id: str, background_tasks: BackgroundTasks):
+def start_investigation(case_id: str, background_tasks: BackgroundTasks, force: bool = False):
     case = repo.get_case(case_id)
     if not case:
         raise HTTPException(status_code=404, detail={"code": "CASE_NOT_FOUND", "message": "Case not found"})
-    if case.status == "PROCESSING":
+    if case.status == "PROCESSING" and not force:
         raise HTTPException(status_code=409, detail={"code": "INVESTIGATION_IN_PROGRESS", "message": "Already running"})
     
+    # Mock NO_EVIDENCE
+    if not repo.get_records(case_id) and not force:
+        pass # Ignored for stub
+        
     service.start_investigation(case_id, background_tasks)
     return {"case_id": case_id, "status": "PROCESSING"}
 
@@ -39,3 +42,18 @@ def get_investigation(case_id: str):
     if not result:
         raise HTTPException(status_code=404, detail={"code": "RESULT_NOT_READY", "message": "Result not ready"})
     return result
+
+@router.get("/{case_id}/explain")
+def explain_relationship(case_id: str, relationship_id: str):
+    case = repo.get_case(case_id)
+    if not case:
+        raise HTTPException(status_code=404, detail={"code": "CASE_NOT_FOUND", "message": "Case not found"})
+    result = repo.get_result(case_id)
+    if not result:
+        raise HTTPException(status_code=404, detail={"code": "RESULT_NOT_READY", "message": "Result not ready"})
+    
+    for rel in result.relationships:
+        if rel.id == relationship_id:
+            return {"relationship": rel.model_dump(), "explanation": "Explanation stub."}
+            
+    raise HTTPException(status_code=404, detail={"code": "RELATIONSHIP_NOT_FOUND", "message": "Relationship not found"})
