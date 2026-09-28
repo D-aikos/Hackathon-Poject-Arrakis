@@ -30,7 +30,7 @@ export function CaseIntake() {
     
     // Mock processing files
     if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
-      const newFiles: UploadedFile[] = Array.from(e.dataTransfer.files).map((f, i) => ({
+      const newFiles: UploadedFile[] = Array.from(e.dataTransfer.files).map((f) => ({
         id: Math.random().toString(36).substr(2, 9),
         name: f.name,
         size: (f.size / 1024).toFixed(1) + ' KB',
@@ -48,7 +48,6 @@ export function CaseIntake() {
   const startInvestigation = () => {
     if (!caseName || files.length === 0) return;
     setIsStarting(true);
-    // Here we would typically hit the /api/cases and /api/cases/{id}/investigate endpoints
     setTimeout(() => {
       setIsStarting(false);
       alert('Investigation Started! (Mock)');
@@ -56,144 +55,174 @@ export function CaseIntake() {
   };
 
   return (
-    <div className="min-h-screen bg-[#0d1117] text-white flex flex-col items-center py-16 px-4 sm:px-6 lg:px-8 font-sans selection:bg-indigo-500/30">
+    <div className="min-h-screen bg-ibm-dark text-white flex flex-col items-center py-12 px-4 sm:px-6 lg:px-8 font-sans w-full">
       
-      {/* Background gradients */}
+      {/* Background accents (IBM Blue glow) */}
       <div className="fixed inset-0 z-0 overflow-hidden pointer-events-none">
-        <div className="absolute -top-[40%] -left-[20%] w-[70%] h-[70%] rounded-full bg-indigo-900/20 blur-[120px]" />
-        <div className="absolute top-[60%] -right-[20%] w-[60%] h-[60%] rounded-full bg-blue-900/20 blur-[100px]" />
+        <div className="absolute -top-[20%] -left-[10%] w-[50%] h-[50%] rounded-full bg-ibm-blue/10 blur-[120px]" />
       </div>
 
-      <div className="relative z-10 w-full max-w-4xl space-y-10">
+      <div className="relative z-10 w-full max-w-5xl flex flex-col items-center">
         
-        {/* Header */}
-        <div className="text-center space-y-4">
-          <div className="inline-flex items-center justify-center p-3 rounded-2xl bg-indigo-500/10 mb-2 border border-indigo-500/20 shadow-[0_0_30px_rgba(99,102,241,0.15)]">
-            <FolderGit2 className="w-8 h-8 text-indigo-400" />
+        {/* Header - IBM / BOB Branding */}
+        <div className="w-full flex items-center justify-between mb-16">
+          <div className="flex items-center space-x-3">
+             <div className="w-10 h-10 bg-bob-orange flex items-center justify-center rounded shadow-lg shadow-bob-orange/20">
+                <span className="font-bold text-xl tracking-tighter">B</span>
+             </div>
+             <div className="h-6 w-px bg-gray-700 mx-2"></div>
+             <div className="flex space-x-1">
+                <span className="text-2xl font-bold tracking-tight text-white">Fraud</span>
+                <span className="text-2xl font-light tracking-tight text-ibm-blue">Graph</span>
+             </div>
           </div>
-          <h1 className="text-4xl md:text-5xl font-extrabold tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-white via-indigo-100 to-indigo-300">
-            New Investigation
+          <div className="text-sm text-gray-400 border border-gray-700 rounded-full px-4 py-1 bg-ibm-gray/50 backdrop-blur">
+            Powered by IBM Bob
+          </div>
+        </div>
+
+        {/* Main Title Area */}
+        <div className="w-full mb-10">
+          <h1 className="text-4xl md:text-5xl font-light tracking-tight text-white mb-3">
+            Initialize <span className="font-semibold">Investigation</span>
           </h1>
-          <p className="text-gray-400 text-lg max-w-2xl mx-auto">
-            Upload structured evidence logs to build the relationship graph and initiate IBM Bob's pattern analysis.
+          <p className="text-gray-400 text-lg max-w-2xl">
+            Upload structured evidence logs to build the relationship graph and initiate the Bob Analysis Agent.
           </p>
         </div>
 
-        {/* Main Card */}
-        <div className="backdrop-blur-xl bg-white/[0.02] border border-white/10 p-8 rounded-3xl shadow-2xl space-y-8 relative overflow-hidden transition-all duration-300 hover:border-white/15">
+        {/* Main Card (IBM Carbon Style: sharp corners, solid gray) */}
+        <div className="w-full bg-ibm-gray border border-gray-700 shadow-2xl p-8 md:p-10">
           
-          <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-indigo-500 via-blue-500 to-indigo-500 opacity-50" />
-
-          {/* Case Name Input */}
-          <div className="space-y-3">
-            <label htmlFor="case-name" className="block text-sm font-medium text-gray-300 tracking-wide uppercase">
-              Case Name
-            </label>
-            <input
-              id="case-name"
-              type="text"
-              value={caseName}
-              onChange={(e) => setCaseName(e.target.value)}
-              placeholder="e.g. Jamtara SIM Swap Network"
-              className="w-full bg-black/40 border border-white/10 rounded-xl px-5 py-4 text-white placeholder-gray-600 focus:outline-none focus:ring-2 focus:ring-indigo-500/50 focus:border-indigo-500/50 transition-all text-lg shadow-inner"
-            />
-          </div>
-
-          {/* File Upload Area */}
-          <div className="space-y-3">
-            <label className="block text-sm font-medium text-gray-300 tracking-wide uppercase">
-              Evidence Files (CSV)
-            </label>
-            <div
-              onDragOver={handleDragOver}
-              onDragLeave={handleDragLeave}
-              onDrop={handleDrop}
-              className={`relative group border-2 border-dashed rounded-2xl px-6 py-12 text-center transition-all duration-300 ${
-                isDragging 
-                  ? 'border-indigo-500 bg-indigo-500/10' 
-                  : 'border-white/10 bg-black/20 hover:border-white/20 hover:bg-black/30'
-              }`}
-            >
-              <input type="file" multiple accept=".csv" className="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10" onChange={(e) => {
-                  if (e.target.files) {
-                     // Trigger same mock parsing as drop
-                     const mockDrop = { preventDefault: () => {}, dataTransfer: { files: e.target.files } } as unknown as React.DragEvent;
-                     handleDrop(mockDrop);
-                  }
-              }} />
-              <div className="flex flex-col items-center space-y-4">
-                <div className={`p-4 rounded-full transition-colors duration-300 ${isDragging ? 'bg-indigo-500/20 text-indigo-400' : 'bg-white/5 text-gray-400 group-hover:text-indigo-400 group-hover:bg-indigo-500/10'}`}>
-                  <Upload className="w-8 h-8" />
-                </div>
-                <div>
-                  <p className="text-lg font-medium text-gray-200">
-                    Drag and drop CSV files here
-                  </p>
-                  <p className="text-sm text-gray-500 mt-1">
-                    Transactions, Calls, SIM logs, Devices, IPs, or Locations
-                  </p>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {/* Uploaded Files List */}
-          {files.length > 0 && (
-            <div className="space-y-4 animate-in fade-in slide-in-from-bottom-4 duration-500">
-              <h3 className="text-sm font-medium text-gray-300 uppercase tracking-wide flex items-center">
-                Detected Evidence <span className="ml-2 px-2 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 text-xs">{files.length}</span>
-              </h3>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                {files.map(file => (
-                  <div key={file.id} className="flex items-center justify-between p-4 rounded-xl bg-white/5 border border-white/5 hover:bg-white/10 transition-colors group">
-                    <div className="flex items-center space-x-4">
-                      <div className="p-2 rounded-lg bg-indigo-500/20">
-                        <FileCheck className="w-5 h-5 text-indigo-400" />
-                      </div>
-                      <div>
-                        <p className="text-sm font-medium text-gray-200 truncate max-w-[150px] sm:max-w-[200px]">{file.name}</p>
-                        <div className="flex items-center space-x-2 mt-1">
-                          <span className="text-[10px] uppercase font-bold tracking-wider text-blue-400">{file.type}</span>
-                          <span className="text-gray-600 text-xs">•</span>
-                          <span className="text-gray-400 text-xs">{file.recordCount} records</span>
-                        </div>
-                      </div>
-                    </div>
-                    <button 
-                      onClick={() => removeFile(file.id)}
-                      className="p-2 rounded-lg text-gray-500 hover:text-red-400 hover:bg-red-400/10 opacity-0 group-hover:opacity-100 transition-all"
-                    >
-                      <X className="w-4 h-4" />
-                    </button>
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
-
-          {/* Action Footer */}
-          <div className="pt-6 mt-6 border-t border-white/10 flex justify-end">
-            <button
-              disabled={!caseName || files.length === 0 || isStarting}
-              onClick={startInvestigation}
-              className={`relative overflow-hidden inline-flex items-center px-8 py-4 rounded-xl font-semibold text-lg transition-all duration-300 ${
-                !caseName || files.length === 0
-                  ? 'bg-white/5 text-gray-500 cursor-not-allowed'
-                  : 'bg-indigo-600 hover:bg-indigo-500 text-white shadow-[0_0_20px_rgba(79,70,229,0.4)] hover:shadow-[0_0_30px_rgba(79,70,229,0.6)] hover:-translate-y-0.5'
-              }`}
-            >
-              <span className={`flex items-center ${isStarting ? 'opacity-0' : 'opacity-100'}`}>
-                Start Investigation
-                <Play className="w-5 h-5 ml-2 fill-current" />
-              </span>
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-12">
+            {/* Left Column: Form & Upload */}
+            <div className="space-y-8">
               
-              {isStarting && (
-                <div className="absolute inset-0 flex items-center justify-center">
-                  <Activity className="w-6 h-6 animate-pulse" />
-                  <span className="ml-2 animate-pulse">Initializing...</span>
+              {/* Case Name Input */}
+              <div className="space-y-3">
+                <label htmlFor="case-name" className="block text-sm font-medium text-gray-300">
+                  Case Name
+                </label>
+                <input
+                  id="case-name"
+                  type="text"
+                  value={caseName}
+                  onChange={(e) => setCaseName(e.target.value)}
+                  placeholder="e.g. Jamtara SIM Swap Network"
+                  className="w-full bg-ibm-dark border-b-2 border-transparent hover:border-gray-500 focus:border-ibm-blue px-4 py-4 text-white placeholder-gray-500 focus:outline-none transition-colors text-lg"
+                />
+              </div>
+
+              {/* File Upload Area */}
+              <div className="space-y-3">
+                <label className="block text-sm font-medium text-gray-300">
+                  Evidence Files
+                </label>
+                <div
+                  onDragOver={handleDragOver}
+                  onDragLeave={handleDragLeave}
+                  onDrop={handleDrop}
+                  className={`relative group border-2 border-dashed p-8 text-center transition-all duration-200 ${
+                    isDragging 
+                      ? 'border-ibm-blue bg-ibm-blue/5' 
+                      : 'border-gray-600 bg-ibm-dark hover:border-gray-400'
+                  }`}
+                >
+                  <input type="file" multiple accept=".csv" className="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10" onChange={(e) => {
+                      if (e.target.files) {
+                         const mockDrop = { preventDefault: () => {}, dataTransfer: { files: e.target.files } } as unknown as React.DragEvent;
+                         handleDrop(mockDrop);
+                      }
+                  }} />
+                  <div className="flex flex-col items-center space-y-4">
+                    <div className={`p-3 rounded-full transition-colors ${isDragging ? 'text-ibm-blue' : 'text-gray-400 group-hover:text-white'}`}>
+                      <Upload className="w-8 h-8" />
+                    </div>
+                    <div>
+                      <p className="text-base font-medium text-gray-200">
+                        Drag & drop CSV files here
+                      </p>
+                      <p className="text-sm text-gray-500 mt-1">
+                        Supported: Transactions, Calls, Devices, IPs
+                      </p>
+                    </div>
+                  </div>
                 </div>
-              )}
-            </button>
+              </div>
+            </div>
+
+            {/* Right Column: Uploaded Files & Actions */}
+            <div className="flex flex-col justify-between space-y-8 bg-ibm-dark/50 p-6 border border-gray-700/50">
+              
+              <div className="space-y-4 flex-1">
+                <h3 className="text-sm font-medium text-gray-300 flex items-center">
+                  Detected Evidence
+                  {files.length > 0 && (
+                    <span className="ml-3 px-2 py-0.5 bg-ibm-blue/20 text-ibm-blue text-xs font-semibold">{files.length}</span>
+                  )}
+                </h3>
+                
+                {files.length === 0 ? (
+                  <div className="h-48 flex items-center justify-center border border-dashed border-gray-700 text-gray-500 text-sm">
+                    No evidence uploaded yet.
+                  </div>
+                ) : (
+                  <div className="space-y-3 max-h-[300px] overflow-y-auto pr-2 custom-scrollbar">
+                    {files.map(file => (
+                      <div key={file.id} className="flex items-center justify-between p-3 bg-ibm-gray border border-gray-700 hover:border-gray-500 transition-colors group">
+                        <div className="flex items-center space-x-3 overflow-hidden">
+                          <FileCheck className="w-5 h-5 text-ibm-blue flex-shrink-0" />
+                          <div className="min-w-0">
+                            <p className="text-sm font-medium text-gray-200 truncate">{file.name}</p>
+                            <div className="flex items-center space-x-2 mt-1">
+                              <span className="text-[10px] uppercase font-bold text-gray-400">{file.type}</span>
+                              <span className="text-gray-600 text-xs">•</span>
+                              <span className="text-gray-500 text-xs">{file.recordCount} rec</span>
+                            </div>
+                          </div>
+                        </div>
+                        <button 
+                          onClick={() => removeFile(file.id)}
+                          className="p-2 text-gray-500 hover:text-red-400 opacity-0 group-hover:opacity-100 transition-all flex-shrink-0"
+                          title="Remove file"
+                        >
+                          <X className="w-4 h-4" />
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              {/* BOB Primary Action Button */}
+              <div className="pt-6 border-t border-gray-700 w-full">
+                <button
+                  disabled={!caseName || files.length === 0 || isStarting}
+                  onClick={startInvestigation}
+                  className={`relative overflow-hidden w-full flex items-center justify-between px-6 py-4 transition-all duration-300 font-medium ${
+                    !caseName || files.length === 0
+                      ? 'bg-gray-800 text-gray-500 cursor-not-allowed'
+                      : 'bg-bob-orange hover:bg-bob-orange-hover text-white shadow-lg shadow-bob-orange/20 hover:shadow-bob-orange/40'
+                  }`}
+                >
+                  <span className={`text-lg ${isStarting ? 'opacity-0' : 'opacity-100'}`}>
+                    Start Investigation
+                  </span>
+                  
+                  {!isStarting && (
+                    <Play className="w-5 h-5 fill-current" />
+                  )}
+
+                  {isStarting && (
+                    <div className="absolute inset-0 flex items-center justify-center bg-bob-orange-hover">
+                      <Activity className="w-6 h-6 animate-pulse mr-3" />
+                      <span className="animate-pulse font-medium text-lg">Initializing Bob Agent...</span>
+                    </div>
+                  )}
+                </button>
+              </div>
+
+            </div>
           </div>
           
         </div>
