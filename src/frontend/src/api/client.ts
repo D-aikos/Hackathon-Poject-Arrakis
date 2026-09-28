@@ -19,7 +19,7 @@ export const apiClient = {
     const caseData = await res.json();
     
     // Start investigation immediately
-    const invRes = await fetch(`${BASE_URL}/api/investigations/${caseData.case_id}/investigate?force=true`, {
+    const invRes = await fetch(`${BASE_URL}/api/cases/${caseData.case_id}/investigate?force=true`, {
       method: 'POST'
     });
     if (!invRes.ok) throw new Error('Failed to start investigation');
@@ -28,7 +28,7 @@ export const apiClient = {
   },
 
   getCaseStatus: async (caseId: string) => {
-    const res = await fetch(`${BASE_URL}/api/investigations/${caseId}/status`);
+    const res = await fetch(`${BASE_URL}/api/cases/${caseId}/status`);
     if (!res.ok) throw new Error('Failed to fetch status');
     const data = await res.json();
     
@@ -52,13 +52,13 @@ export const apiClient = {
   },
 
   getCaseData: async (caseId: string) => {
-    const res = await fetch(`${BASE_URL}/api/investigations/${caseId}/investigation`);
+    const res = await fetch(`${BASE_URL}/api/cases/${caseId}/investigation`);
     if (!res.ok) throw new Error('Failed to fetch case data');
     return res.json();
   },
 
   getCaseReport: async (caseId: string) => {
-    const res = await fetch(`${BASE_URL}/api/reports/${caseId}/report?format=json`);
+    const res = await fetch(`${BASE_URL}/api/cases/${caseId}/report?format=json`);
     if (!res.ok) throw new Error('Failed to fetch case report');
     return res.json();
   }
