@@ -5,7 +5,7 @@ const delay = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
 
 export const api = {
   // 1. Submit Case
-  submitCase: async (payload: any): Promise<{ caseId: string }> => {
+  submitCase: async (_payload: any): Promise<{ caseId: string }> => {
     await delay(1000);
     return { caseId: 'CASE-10293' }; // Always return the mock case ID for demo
   },
@@ -33,7 +33,7 @@ export const api = {
   },
 
   // 3. Fetch Full Investigation Data
-  getCaseData: async (caseId: string): Promise<typeof mockInvestigationData> => {
+  getCaseData: async (_caseId: string): Promise<typeof mockInvestigationData> => {
     await delay(1000);
     return mockInvestigationData;
   }

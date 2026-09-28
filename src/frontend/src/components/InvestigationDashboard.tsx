@@ -1,4 +1,3 @@
-import React from 'react';
 import { CytoscapeGraph } from './CytoscapeGraph';
 import { ShieldAlert, AlertTriangle, CheckCircle2, Clock, Activity } from 'lucide-react';
 

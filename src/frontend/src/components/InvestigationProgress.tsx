@@ -1,5 +1,5 @@
-import React, { useEffect, useState } from 'react';
-import { ShieldAlert, Activity, CheckCircle2, Bot } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { Bot } from 'lucide-react';
 
 interface InvestigationProgressProps {
   progress: number;
