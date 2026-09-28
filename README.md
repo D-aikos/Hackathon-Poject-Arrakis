@@ -1,4 +1,4 @@
-# 🚀 [Your Project Title Here]
+# 🚀 Cyber Fraud Network Analyzer
 
 > ⚠️ **Replace everything in `[ ]` brackets with your actual content before submission.**
 
@@ -17,19 +17,11 @@
 
 ## 🎯 Problem Statement
 
-> In 2–3 sentences: What problem does your project solve? Who experiences this problem?
-
-[Describe the real-world problem your project addresses. Be specific about who the user is and what pain point they face.]
-
----
+The Cyber Fraud Network Analyzer solves the challenge of tracing decentralized cybercriminal operations by automatically mapping the hidden relationships between suspicious transactions, domains, and malicious actors. This problem is primarily experienced by cybersecurity analysts, financial institutions, and law enforcement agencies who struggle to manually connect the dots across massive volumes of digital fraud data. By visualizing these complex threat networks, the project enables investigators to rapidly identify, track, and disrupt coordinated fraud rings before they scale.
 
 ## 💡 Solution
 
-> In 2–3 sentences: What did you build? How does it solve the problem above?
-
-[Describe your solution clearly. Explain the core mechanism — what makes it work.]
-
----
+I built the Cyber Fraud Network Analyzer, an automated threat intelligence platform that ingests fragmented cybersecurity data to generate interactive relationship graphs. It solves the manual tracking problem by algorithmically cross-referencing disparate Indicators of Compromise (IoCs)—such as malicious IP addresses, domain registries, and cryptocurrency wallets—to expose the underlying structure of a fraud ring. By transforming scattered logs into a centralized visual map, this core mechanism allows analysts to instantly pinpoint key threat actors, shared infrastructure, and critical bottlenecks.
 
 ## ✨ Key Features
 
