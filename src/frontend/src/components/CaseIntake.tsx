@@ -27,6 +27,9 @@ export function CaseIntake() {
       // Once submitted, navigate to the dashboard for that case ID
       // This will trigger the polling screen automatically!
       navigate(`/dashboard/${data.case_id}`);
+    },
+    onError: (error) => {
+      alert("Failed to initialize engine. Please check backend logs. Error: " + error.message);
     }
   });
 
@@ -85,11 +88,9 @@ export function CaseIntake() {
         <div className="w-full flex items-center justify-between mb-10 pb-6 border-b border-gray-800/60">
           <div className="flex items-center space-x-3">
              <ShieldAlert className="w-8 h-8 text-bob-orange" />
-             <div className="flex flex-col">
-                <div className="flex space-x-1 items-center leading-none">
-                   <span className="text-2xl font-bold tracking-tight text-white">Arrakis</span>
-                </div>
-                <span className="text-xs text-gray-500 font-medium tracking-wide mt-1 uppercase">Intelligence Platform</span>
+             <div className="flex flex-col justify-center">
+                <span className="text-3xl font-black tracking-[0.15em] text-transparent bg-clip-text bg-gradient-to-r from-white to-gray-400 leading-none">ARRAKIS</span>
+                <span className="text-[10px] text-ibm-blue font-bold tracking-[0.2em] uppercase mt-1">Intelligence Platform</span>
              </div>
           </div>
           

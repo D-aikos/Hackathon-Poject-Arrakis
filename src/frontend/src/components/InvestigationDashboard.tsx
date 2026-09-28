@@ -33,8 +33,9 @@ export function InvestigationDashboard({ data, onBack }: InvestigationDashboardP
         <div className="flex items-center space-x-6">
           <div className="flex items-center space-x-2">
             <ShieldAlert className="w-6 h-6 text-bob-orange" />
-            <div className="flex space-x-1 items-center leading-none">
-                <span className="text-xl font-bold tracking-tight text-white">Arrakis</span>
+            <div className="flex flex-col justify-center">
+                <span className="text-xl font-black tracking-[0.15em] text-transparent bg-clip-text bg-gradient-to-r from-white to-gray-400 leading-none">ARRAKIS</span>
+                <span className="text-[9px] text-ibm-blue font-bold tracking-[0.2em] uppercase mt-1">Intelligence Platform</span>
             </div>
           </div>
           <div className="h-6 w-px bg-gray-800"></div>
