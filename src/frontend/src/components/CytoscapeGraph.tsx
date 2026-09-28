@@ -12,7 +12,6 @@ export function CytoscapeGraph({ entities, relationships }: CytoscapeGraphProps)
   useEffect(() => {
     if (!containerRef.current) return;
 
-    // Convert our schema to Cytoscape elements
     const elements = [
       ...entities.map(e => ({
         data: {
@@ -41,45 +40,65 @@ export function CytoscapeGraph({ entities, relationships }: CytoscapeGraphProps)
           selector: 'node',
           style: {
             'label': 'data(label)',
-            'color': '#fff',
-            'font-size': '12px',
-            'text-valign': 'bottom',
+            'color': '#ffffff',
+            'font-size': '11px',
+            'font-family': 'Inter, sans-serif',
+            'font-weight': '600',
+            'text-valign': 'center',
             'text-halign': 'center',
-            'text-margin-y': 6,
-            'background-color': '#393939',
-            'border-width': 2,
-            'border-color': '#0f62fe',
-            'width': 40,
-            'height': 40,
+            'shape': 'roundrectangle',
+            'width': 'label',
+            'height': 'label',
+            'padding': '12px',
+            'background-color': '#1f1f1f',
+            'border-width': 1.5,
+            'border-color': '#333333',
+            'text-outline-width': 0,
           }
         },
         {
           selector: 'node[type="PERSON"]',
           style: {
-            'background-color': '#f26622',
-            'border-color': '#da5b1e'
+            'background-color': '#2a1610',
+            'border-color': '#f26622',
+            'color': '#f26622'
           }
         },
         {
           selector: 'node[type="ACCOUNT"]',
           style: {
-            'background-color': '#198038',
-            'border-color': '#0e6027'
+            'background-color': '#0d2214',
+            'border-color': '#24a148',
+            'color': '#42be65'
+          }
+        },
+        {
+          selector: 'node[type="PHONE"]',
+          style: {
+            'background-color': '#0f1b29',
+            'border-color': '#0f62fe',
+            'color': '#78a9ff'
           }
         },
         {
           selector: 'edge',
           style: {
-            'width': 2,
-            'line-color': '#525252',
-            'target-arrow-color': '#525252',
+            'width': 1.5,
+            'line-color': '#4d4d4d',
+            'target-arrow-color': '#4d4d4d',
             'target-arrow-shape': 'triangle',
             'curve-style': 'bezier',
             'label': 'data(label)',
-            'font-size': '10px',
-            'color': '#a8a8a8',
+            'font-size': '9px',
+            'font-family': 'Inter, sans-serif',
+            'font-weight': 'bold',
+            'color': '#8d8d8d',
             'text-rotation': 'autorotate',
-            'text-margin-y': -10,
+            'text-margin-y': -12,
+            'text-background-opacity': 1,
+            'text-background-color': '#0e0e0e',
+            'text-background-padding': '4px',
+            'text-background-shape': 'roundrectangle'
           }
         }
       ],
@@ -87,7 +106,15 @@ export function CytoscapeGraph({ entities, relationships }: CytoscapeGraphProps)
         name: 'cose',
         padding: 50,
         animate: true,
-        idealEdgeLength: 100,
+        idealEdgeLength: 150,
+        nodeOverlap: 20,
+        refresh: 20,
+        fit: true,
+        randomize: false,
+        componentSpacing: 100,
+        nodeRepulsion: (node: any) => 400000,
+        edgeElasticity: (edge: any) => 100,
+        nestingFactor: 5,
       }
     });
 

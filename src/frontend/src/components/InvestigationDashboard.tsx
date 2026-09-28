@@ -70,9 +70,9 @@ export function InvestigationDashboard({ onBack }: InvestigationDashboardProps) 
                      {i !== data.timeline.length - 1 && <div className="w-px h-full bg-gray-700 mt-1"></div>}
                    </div>
                    <div>
-                     <span className="text-xs font-mono text-gray-500">{new Date(event.timestamp).toLocaleTimeString()}</span>
-                     <p className="text-sm font-medium text-gray-200">{event.event_type}</p>
-                     <p className="text-xs text-gray-400">{event.description}</p>
+                     <span className="text-[10px] font-mono text-gray-400/80">{new Date(event.timestamp).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}</span>
+                     <p className="text-sm font-semibold text-gray-200 mt-0.5">{event.event_type}</p>
+                     <p className="text-xs text-gray-400 mt-0.5">{event.description}</p>
                    </div>
                  </div>
                ))}
