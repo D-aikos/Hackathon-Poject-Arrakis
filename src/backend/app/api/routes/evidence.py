@@ -1,7 +1,9 @@
-from fastapi import APIRouter, UploadFile, File, HTTPException
 from typing import List
-from .cases import repo
+
+from fastapi import APIRouter, File, HTTPException, UploadFile
 from src.backend.app.schemas.common import CaseStatus
+
+from .cases import repo
 
 router = APIRouter()
 

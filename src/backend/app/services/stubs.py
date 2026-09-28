@@ -1,11 +1,13 @@
 import asyncio
 from typing import List
-from src.backend.app.services.ports import IngestionPort, GraphBuilderPort, BobAgentPort
-from src.backend.app.schemas.evidence import EvidenceRecord
-from src.backend.app.schemas.graph import Entity, Relationship
+
 from src.backend.app.schemas.bob import BobAnalysis
 from src.backend.app.schemas.common import EvidenceType
+from src.backend.app.schemas.evidence import EvidenceRecord
+from src.backend.app.schemas.graph import Entity, Relationship
 from src.backend.app.schemas.investigation import FraudPattern, InvestigationHierarchy
+from src.backend.app.services.ports import BobAgentPort, GraphBuilderPort, IngestionPort
+
 
 class StubIngestion(IngestionPort):
     def parse_file(self, content: bytes, filename: str) -> List[EvidenceRecord]:

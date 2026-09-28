@@ -1,8 +1,10 @@
 from abc import ABC, abstractmethod
 from typing import List
+
+from src.backend.app.schemas.bob import BobAnalysis
 from src.backend.app.schemas.evidence import EvidenceRecord
 from src.backend.app.schemas.graph import Entity, Relationship
-from src.backend.app.schemas.bob import BobAnalysis
+
 
 class IngestionPort(ABC):
     @abstractmethod

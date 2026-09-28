@@ -1,8 +1,10 @@
 from abc import ABC, abstractmethod
 from typing import List, Optional
+
 from src.backend.app.models.case import CaseModel
 from src.backend.app.schemas.evidence import EvidenceRecord
 from src.backend.app.schemas.investigation import InvestigationResult
+
 
 class CaseRepository(ABC):
     @abstractmethod
