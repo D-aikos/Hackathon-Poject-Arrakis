@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Upload, Play, FileCheck, X, Activity, User, Calendar, FileText, ShieldAlert } from 'lucide-react';
+import { Upload, Play, FileCheck, X, Activity, User, FileText, ShieldAlert } from 'lucide-react';
 
 interface UploadedFile {
   id: string;
@@ -141,10 +141,9 @@ export function CaseIntake() {
                       type="date"
                       value={investigationDate}
                       onChange={(e) => setInvestigationDate(e.target.value)}
-                      className="w-full bg-[#1e1e1e] border border-gray-700 rounded-lg px-4 py-3 text-sm text-white focus:outline-none focus:ring-1 focus:ring-ibm-blue focus:border-ibm-blue transition-all appearance-none"
+                      className="w-full bg-[#1e1e1e] border border-gray-700 rounded-lg px-4 py-3 text-sm text-white focus:outline-none focus:ring-1 focus:ring-ibm-blue focus:border-ibm-blue transition-all"
                       style={{ colorScheme: 'dark' }}
                     />
-                    <Calendar className="absolute right-4 top-3 w-4 h-4 text-gray-500 pointer-events-none" />
                   </div>
                 </div>
 
@@ -154,15 +153,15 @@ export function CaseIntake() {
                     Lead Investigator <span className="text-red-500">*</span>
                   </label>
                   <div className="relative">
+                    <User className="absolute left-3.5 top-3.5 w-4 h-4 text-gray-500 pointer-events-none" />
                     <input
                       id="investigator-name"
                       type="text"
                       value={investigatorName}
                       onChange={(e) => setInvestigatorName(e.target.value)}
                       placeholder="e.g. Inspector Sharma"
-                      className="w-full bg-[#1e1e1e] border border-gray-700 rounded-lg px-4 py-3 text-sm text-white placeholder-gray-500 focus:outline-none focus:ring-1 focus:ring-ibm-blue focus:border-ibm-blue transition-all"
+                      className="w-full bg-[#1e1e1e] border border-gray-700 rounded-lg pl-10 pr-4 py-3 text-sm text-white placeholder-gray-500 focus:outline-none focus:ring-1 focus:ring-ibm-blue focus:border-ibm-blue transition-all"
                     />
-                    <User className="absolute right-4 top-3 w-4 h-4 text-gray-500 pointer-events-none" />
                   </div>
                 </div>
 
@@ -172,15 +171,15 @@ export function CaseIntake() {
                     Objectives
                   </label>
                   <div className="relative">
+                    <FileText className="absolute left-3.5 top-3.5 w-4 h-4 text-gray-500 pointer-events-none" />
                     <input
                       id="case-description"
                       type="text"
                       value={caseDescription}
                       onChange={(e) => setCaseDescription(e.target.value)}
                       placeholder="Brief overview..."
-                      className="w-full bg-[#1e1e1e] border border-gray-700 rounded-lg px-4 py-3 text-sm text-white placeholder-gray-500 focus:outline-none focus:ring-1 focus:ring-ibm-blue focus:border-ibm-blue transition-all"
+                      className="w-full bg-[#1e1e1e] border border-gray-700 rounded-lg pl-10 pr-4 py-3 text-sm text-white placeholder-gray-500 focus:outline-none focus:ring-1 focus:ring-ibm-blue focus:border-ibm-blue transition-all"
                     />
-                    <FileText className="absolute right-4 top-3 w-4 h-4 text-gray-500 pointer-events-none" />
                   </div>
                 </div>
               </div>
