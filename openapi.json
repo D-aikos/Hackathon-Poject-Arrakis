@@ -10,7 +10,7 @@
         "tags": [
           "cases"
         ],
-        "summary": "Create Case",
+        "summary": "Create a new case",
         "operationId": "create_case_api_cases__post",
         "parameters": [
           {
@@ -19,17 +19,31 @@
             "required": true,
             "schema": {
               "type": "string",
+              "minLength": 1,
+              "maxLength": 120,
+              "description": "Name of the case",
               "title": "Name"
-            }
+            },
+            "description": "Name of the case"
           },
           {
             "name": "description",
             "in": "query",
             "required": false,
             "schema": {
-              "type": "string",
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 2000
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Optional description",
               "title": "Description"
-            }
+            },
+            "description": "Optional description"
           }
         ],
         "responses": {
@@ -59,7 +73,7 @@
         "tags": [
           "cases"
         ],
-        "summary": "List Cases",
+        "summary": "List all cases",
         "operationId": "list_cases_api_cases__get",
         "responses": {
           "200": {
@@ -84,7 +98,7 @@
         "tags": [
           "cases"
         ],
-        "summary": "Get Case",
+        "summary": "Get a case by ID",
         "operationId": "get_case_api_cases__case_id__get",
         "parameters": [
           {
@@ -126,7 +140,7 @@
         "tags": [
           "cases"
         ],
-        "summary": "Create Demo Case",
+        "summary": "Create demo case",
         "operationId": "create_demo_case_api_cases_demo_post",
         "responses": {
           "201": {
@@ -147,7 +161,7 @@
         "tags": [
           "evidence"
         ],
-        "summary": "Upload Evidence",
+        "summary": "Upload evidence files",
         "operationId": "upload_evidence_api_cases__case_id__evidence_post",
         "parameters": [
           {
@@ -195,7 +209,7 @@
         "tags": [
           "evidence"
         ],
-        "summary": "Get Evidence",
+        "summary": "Get all evidence",
         "operationId": "get_evidence_api_cases__case_id__evidence_get",
         "parameters": [
           {
@@ -205,6 +219,104 @@
             "schema": {
               "type": "string",
               "title": "Case Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/cases/{case_id}/evidence/{evidence_id}": {
+      "get": {
+        "tags": [
+          "evidence"
+        ],
+        "summary": "Get specific evidence record",
+        "operationId": "get_evidence_record_api_cases__case_id__evidence__evidence_id__get",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Case Id"
+            }
+          },
+          {
+            "name": "evidence_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Evidence Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/cases/{case_id}/evidence/{filename}": {
+      "delete": {
+        "tags": [
+          "evidence"
+        ],
+        "summary": "Delete uploaded file",
+        "operationId": "delete_evidence_file_api_cases__case_id__evidence__filename__delete",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Case Id"
+            }
+          },
+          {
+            "name": "filename",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Filename"
             }
           }
         ],
@@ -416,7 +528,7 @@
         "tags": [
           "reports"
         ],
-        "summary": "Get Report",
+        "summary": "Export case report",
         "operationId": "get_report_api_cases__case_id__report_get",
         "parameters": [
           {
@@ -436,6 +548,22 @@
               "type": "string",
               "default": "json",
               "title": "Format"
+            }
+          },
+          {
+            "name": "accept",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Accept"
             }
           }
         ],

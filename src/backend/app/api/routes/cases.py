@@ -1,18 +1,20 @@
 import uuid
 from datetime import datetime
-from typing import List
+from typing import List, Optional
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, HTTPException, Query
 from src.backend.app.models.case import CaseModel
 from src.backend.app.schemas.common import CaseStatus
 from src.backend.app.storage.memory import InMemoryCaseRepository
 
 router = APIRouter()
-# We will use a singleton repo injected via dependency or module level for now
 repo = InMemoryCaseRepository()
 
-@router.post("/", response_model=CaseModel, status_code=201)
-def create_case(name: str, description: str = None):
+@router.post("/", response_model=CaseModel, status_code=201, summary="Create a new case")
+def create_case(
+    name: str = Query(..., min_length=1, max_length=120, description="Name of the case"),
+    description: Optional[str] = Query(None, max_length=2000, description="Optional description")
+):
     case = CaseModel(
         case_id=f"CASE-{uuid.uuid4().hex[:8].upper()}",
         name=name,
@@ -22,18 +24,18 @@ def create_case(name: str, description: str = None):
     )
     return repo.create_case(case)
 
-@router.get("/", response_model=List[CaseModel])
+@router.get("/", response_model=List[CaseModel], summary="List all cases")
 def list_cases():
     return repo.list_cases()
 
-@router.get("/{case_id}", response_model=CaseModel)
+@router.get("/{case_id}", response_model=CaseModel, summary="Get a case by ID")
 def get_case(case_id: str):
     case = repo.get_case(case_id)
     if not case:
         raise HTTPException(status_code=404, detail={"code": "CASE_NOT_FOUND", "message": f"Case {case_id} not found"})
     return case
 
-@router.post("/demo", response_model=CaseModel, status_code=201)
+@router.post("/demo", response_model=CaseModel, status_code=201, summary="Create demo case")
 def create_demo_case():
     from src.backend.app.core.config import settings
     if not settings.DEMO_MODE:

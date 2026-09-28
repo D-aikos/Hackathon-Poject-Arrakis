@@ -1,8 +1,10 @@
 from typing import List
+
 from fastapi import UploadFile
-from src.backend.app.storage.repository import CaseRepository
-from src.backend.app.services.ports import IngestionPort
 from src.backend.app.schemas.common import CaseStatus
+from src.backend.app.services.ports import IngestionPort
+from src.backend.app.storage.repository import CaseRepository
+
 
 class EvidenceService:
     def __init__(self, repo: CaseRepository, ingestion_port: IngestionPort):
