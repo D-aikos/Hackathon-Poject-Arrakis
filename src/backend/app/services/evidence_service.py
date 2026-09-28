@@ -17,7 +17,11 @@ class EvidenceService:
             if not file.filename.endswith(".csv"):
                 results.append({"filename": file.filename, "status": "error", "message": "Must be a CSV file"})
                 continue
-            # Read file (stubbed out for now)
+            
+            content = await file.read()
+            records = self.ingestion_port.parse_file(content, file.filename)
+            self.repo.save_records(case_id, records)
+            
             results.append({"filename": file.filename, "status": "processed"})
         
         self.repo.set_status(case_id, CaseStatus.EVIDENCE_UPLOADED)

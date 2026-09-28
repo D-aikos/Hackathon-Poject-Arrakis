@@ -14,27 +14,12 @@ async def upload_evidence(case_id: str, files: List[UploadFile] = File(...)):
     if not case:
         raise HTTPException(status_code=404, detail={"code": "CASE_NOT_FOUND", "message": "Case not found"})
     
-    results = []
-    max_bytes = settings.MAX_UPLOAD_MB * 1024 * 1024
-    for file in files:
-        if not file.filename.endswith(".csv"):
-            results.append({"filename": file.filename, "status": "error", "message": "Must be a CSV file"})
-            continue
-        
-        file.file.seek(0, 2)
-        size = file.file.tell()
-        file.file.seek(0)
-        
-        if size == 0:
-            results.append({"filename": file.filename, "status": "error", "message": "File is empty"})
-            continue
-        if size > max_bytes:
-            results.append({"filename": file.filename, "status": "error", "message": "File exceeds max upload size"})
-            continue
-            
-        results.append({"filename": file.filename, "status": "processed"})
-        
-    repo.set_status(case_id, CaseStatus.EVIDENCE_UPLOADED)
+    from src.backend.app.services.evidence_service import EvidenceService
+    from src.backend.app.ingestion.parser import CSVParser
+    
+    evidence_service = EvidenceService(repo, CSVParser())
+    results = await evidence_service.upload_evidence(case_id, files)
+    
     return {"files": results}
 
 @router.get("/{case_id}/evidence", summary="Get all evidence")

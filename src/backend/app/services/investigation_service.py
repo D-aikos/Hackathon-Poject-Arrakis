@@ -41,35 +41,93 @@ class InvestigationService:
     async def _run(self, case_id: str):
         job_state = self.repo.get_case(case_id).job_state
         try:
-            for step in job_state.steps:
-                job_state.current_step = step.key
-                step.state = StepState.RUNNING
-                self.repo.update_job_state(case_id, job_state)
-                await asyncio.sleep(0.1)
-                step.state = StepState.DONE
-                self.repo.update_job_state(case_id, job_state)
+            # step: FILES_PROCESSED
+            job_state.current_step = "FILES_PROCESSED"
+            job_state.steps[0].state = StepState.RUNNING
+            self.repo.update_job_state(case_id, job_state)
+            
+            records = self.repo.get_records(case_id)
+            
+            job_state.steps[0].state = StepState.DONE
+            self.repo.update_job_state(case_id, job_state)
+
+            # step: EVIDENCE_NORMALIZED
+            job_state.current_step = "EVIDENCE_NORMALIZED"
+            job_state.steps[1].state = StepState.RUNNING
+            self.repo.update_job_state(case_id, job_state)
+            job_state.steps[1].state = StepState.DONE
+            self.repo.update_job_state(case_id, job_state)
+
+            # step: GRAPH_BUILT
+            job_state.current_step = "GRAPH_BUILT"
+            job_state.steps[2].state = StepState.RUNNING
+            self.repo.update_job_state(case_id, job_state)
+            
+            from src.backend.app.graph.builder import DeterministicGraphBuilder
+            builder = DeterministicGraphBuilder()
+            entities, relationships = builder.build_graph(records)
+            
+            job_state.steps[2].state = StepState.DONE
+            self.repo.update_job_state(case_id, job_state)
+
+            # step: CROSS_SOURCE_ANALYSIS
+            job_state.current_step = "CROSS_SOURCE_ANALYSIS"
+            job_state.steps[3].state = StepState.RUNNING
+            self.repo.update_job_state(case_id, job_state)
+            
+            from src.backend.app.graph.signals import detect_signals
+            from src.backend.app.bob.package import build_evidence_package
+            signals = detect_signals(records, entities, relationships)
+            case_data = self.repo.get_case(case_id)
+            package = build_evidence_package(case_id, case_data.name, case_data.description, records, entities, relationships, signals)
+            
+            job_state.steps[3].state = StepState.DONE
+            self.repo.update_job_state(case_id, job_state)
+
+            # step: BOB_INVESTIGATION
+            job_state.current_step = "BOB_INVESTIGATION"
+            job_state.steps[4].state = StepState.RUNNING
+            self.repo.update_job_state(case_id, job_state)
+            
+            from src.backend.app.bob.agent import MockBobAgent
+            agent = MockBobAgent()
+            analysis = await agent.analyze(entities, relationships)
+            
+            job_state.steps[4].state = StepState.DONE
+            self.repo.update_job_state(case_id, job_state)
+
+            # step: FINDINGS_GENERATED
+            job_state.current_step = "FINDINGS_GENERATED"
+            job_state.steps[5].state = StepState.RUNNING
+            self.repo.update_job_state(case_id, job_state)
+            job_state.steps[5].state = StepState.DONE
+            self.repo.update_job_state(case_id, job_state)
+
+            # step: BRIEF_GENERATED
+            job_state.current_step = "BRIEF_GENERATED"
+            job_state.steps[6].state = StepState.RUNNING
+            self.repo.update_job_state(case_id, job_state)
+            job_state.steps[6].state = StepState.DONE
             
             job_state.finished_at = datetime.datetime.utcnow()
             self.repo.update_job_state(case_id, job_state)
             self.repo.set_status(case_id, CaseStatus.COMPLETED)
             
             from src.backend.app.schemas.investigation import (
-                FraudPattern,
-                InvestigationHierarchy,
                 InvestigationMeta,
                 InvestigationResult,
             )
             result = InvestigationResult(
                 case_id=case_id,
-                summary="Investigation Complete.",
-                entities=[],
-                relationships=[],
-                fraud_pattern=FraudPattern(name="Pattern", description="Desc", confidence=1.0, indicators=[], evidence_ids=["ev_1"]),
-                hierarchy=InvestigationHierarchy(nodes=[], coordinator_entity_ids=[]),
-                timeline=[],
-                findings=[],
-                recommendations=[],
-                limitations=[],
+                summary=analysis.summary,
+                entities=entities,
+                relationships=relationships,
+                fraud_pattern=analysis.fraud_pattern,
+                hierarchy=analysis.hierarchy,
+                timeline=analysis.timeline,
+                findings=analysis.findings,
+                recommendations=analysis.recommendations,
+                limitations=analysis.limitations,
                 meta=InvestigationMeta(schema_version="0.1.0", agent="BobMock", prompt_version="1.0", generated_at=datetime.datetime.utcnow())
             )
             self.repo.save_result(case_id, result)

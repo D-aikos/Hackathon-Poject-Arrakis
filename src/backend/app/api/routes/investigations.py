@@ -53,8 +53,17 @@ def explain_relationship(case_id: str, relationship_id: str):
     if not result:
         raise HTTPException(status_code=404, detail={"code": "RESULT_NOT_READY", "message": "Result not ready"})
     
-    for rel in result.relationships:
-        if rel.id == relationship_id:
-            return {"relationship": rel.model_dump(), "explanation": "Explanation stub."}
+    from src.backend.app.graph.explain import explain_relationship as do_explain
+    
+    records = repo.get_records(case_id)
+    # mock signals for now
+    signals = []
+    
+    explanation = do_explain(relationship_id, result.entities, result.relationships, records, signals)
+    
+    if not explanation:
+        raise HTTPException(status_code=404, detail={"code": "RELATIONSHIP_NOT_FOUND", "message": "Relationship not found"})
+        
+    return explanation
             
     raise HTTPException(status_code=404, detail={"code": "RELATIONSHIP_NOT_FOUND", "message": "Relationship not found"})
