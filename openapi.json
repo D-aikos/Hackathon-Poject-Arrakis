@@ -33,12 +33,12 @@
           }
         ],
         "responses": {
-          "200": {
+          "201": {
             "description": "Successful Response",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Case"
+                  "$ref": "#/components/schemas/CaseModel"
                 }
               }
             }
@@ -69,7 +69,7 @@
                 "schema": {
                   "type": "array",
                   "items": {
-                    "$ref": "#/components/schemas/Case"
+                    "$ref": "#/components/schemas/CaseModel"
                   },
                   "title": "Response List Cases Api Cases  Get"
                 }
@@ -103,7 +103,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Case"
+                  "$ref": "#/components/schemas/CaseModel"
                 }
               }
             }
@@ -124,7 +124,7 @@
     "/api/cases/{case_id}/evidence": {
       "post": {
         "tags": [
-          "cases"
+          "evidence"
         ],
         "summary": "Upload Evidence",
         "operationId": "upload_evidence_api_cases__case_id__evidence_post",
@@ -169,12 +169,50 @@
             }
           }
         }
+      },
+      "get": {
+        "tags": [
+          "evidence"
+        ],
+        "summary": "Get Evidence",
+        "operationId": "get_evidence_api_cases__case_id__evidence_get",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Case Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
       }
     },
     "/api/cases/{case_id}/investigate": {
       "post": {
         "tags": [
-          "cases"
+          "investigations"
         ],
         "summary": "Start Investigation",
         "operationId": "start_investigation_api_cases__case_id__investigate_post",
@@ -214,7 +252,7 @@
     "/api/cases/{case_id}/status": {
       "get": {
         "tags": [
-          "cases"
+          "investigations"
         ],
         "summary": "Get Status",
         "operationId": "get_status_api_cases__case_id__status_get",
@@ -251,13 +289,13 @@
         }
       }
     },
-    "/api/cases/{case_id}/result": {
+    "/api/cases/{case_id}/investigation": {
       "get": {
         "tags": [
-          "cases"
+          "investigations"
         ],
-        "summary": "Get Result",
-        "operationId": "get_result_api_cases__case_id__result_get",
+        "summary": "Get Investigation",
+        "operationId": "get_investigation_api_cases__case_id__investigation_get",
         "parameters": [
           {
             "name": "case_id",
@@ -277,6 +315,56 @@
                 "schema": {
                   "$ref": "#/components/schemas/InvestigationResult"
                 }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/cases/{case_id}/report": {
+      "get": {
+        "tags": [
+          "reports"
+        ],
+        "summary": "Get Report",
+        "operationId": "get_report_api_cases__case_id__report_get",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Case Id"
+            }
+          },
+          {
+            "name": "format",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "json",
+              "title": "Format"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
               }
             }
           },
@@ -322,19 +410,82 @@
       },
       "Body_upload_evidence_api_cases__case_id__evidence_post": {
         "properties": {
-          "file": {
-            "type": "string",
-            "contentMediaType": "application/octet-stream",
-            "title": "File"
+          "files": {
+            "items": {
+              "type": "string",
+              "contentMediaType": "application/octet-stream"
+            },
+            "type": "array",
+            "title": "Files"
           }
         },
         "type": "object",
         "required": [
-          "file"
+          "files"
         ],
         "title": "Body_upload_evidence_api_cases__case_id__evidence_post"
       },
-      "Case": {
+      "CaseJobState": {
+        "properties": {
+          "current_step": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Current Step"
+          },
+          "steps": {
+            "items": {
+              "$ref": "#/components/schemas/JobStep"
+            },
+            "type": "array",
+            "title": "Steps",
+            "default": []
+          },
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error"
+          },
+          "started_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Started At"
+          },
+          "finished_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Finished At"
+          }
+        },
+        "type": "object",
+        "title": "CaseJobState"
+      },
+      "CaseModel": {
         "properties": {
           "case_id": {
             "type": "string",
@@ -362,6 +513,16 @@
             "type": "string",
             "format": "date-time",
             "title": "Created At"
+          },
+          "job_state": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CaseJobState"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "type": "object",
@@ -371,7 +532,7 @@
           "status",
           "created_at"
         ],
-        "title": "Case"
+        "title": "CaseModel"
       },
       "CaseStatus": {
         "type": "string",
@@ -784,6 +945,28 @@
         ],
         "title": "InvestigationResult"
       },
+      "JobStep": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "title": "Key"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "state": {
+            "$ref": "#/components/schemas/StepState"
+          }
+        },
+        "type": "object",
+        "required": [
+          "key",
+          "label",
+          "state"
+        ],
+        "title": "JobStep"
+      },
       "Origin": {
         "type": "string",
         "enum": [
@@ -1018,6 +1201,17 @@
           "evidence_ids"
         ],
         "title": "Signal"
+      },
+      "StepState": {
+        "type": "string",
+        "enum": [
+          "PENDING",
+          "RUNNING",
+          "DONE",
+          "FAILED",
+          "SKIPPED"
+        ],
+        "title": "StepState"
       },
       "TimelineEvent": {
         "properties": {

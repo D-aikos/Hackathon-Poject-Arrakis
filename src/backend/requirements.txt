@@ -1,8 +1,7 @@
 fastapi
-uvicorn
-pydantic
+uvicorn[standard]
+pydantic>=2.0
+pydantic-settings
 pandas
 python-multipart
 httpx
-pytest
-pytest-asyncio
