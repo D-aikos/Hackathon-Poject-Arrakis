@@ -1,7 +1,10 @@
 from datetime import datetime
+
 from pydantic import BaseModel, Field
-from .common import RelationshipType, Confidence, Basis, Severity, Priority
+
+from .common import Basis, Confidence, Priority, RelationshipType, Severity
 from .investigation import FraudPattern, InvestigationHierarchy
+
 
 class BobInferredRelationship(BaseModel):
     source_entity_id: str

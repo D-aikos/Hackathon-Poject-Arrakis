@@ -1,13 +1,14 @@
 from fastapi import FastAPI
-from fastapi.middleware.cors import CORSMiddleware
 from fastapi.exceptions import RequestValidationError
-from starlette.exceptions import HTTPException as StarletteHTTPException
-
-from src.backend.app.core.config import settings
-from src.backend.app.core.logging import setup_logging
-from src.backend.app.core.errors import http_exception_handler, validation_exception_handler
-
+from fastapi.middleware.cors import CORSMiddleware
 from src.backend.app.api.routes import cases, evidence, investigations, reports
+from src.backend.app.core.config import settings
+from src.backend.app.core.errors import (
+    http_exception_handler,
+    validation_exception_handler,
+)
+from src.backend.app.core.logging import setup_logging
+from starlette.exceptions import HTTPException as StarletteHTTPException
 
 setup_logging()
 

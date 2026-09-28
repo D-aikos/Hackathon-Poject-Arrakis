@@ -1,7 +1,10 @@
 from datetime import datetime
+
 from pydantic import BaseModel, Field
-from .common import Confidence, Severity, Priority, Role, Basis
+
+from .common import Basis, Confidence, Priority, Role, Severity
 from .graph import Entity, Relationship
+
 
 class TimelineEvent(BaseModel):
     id: str

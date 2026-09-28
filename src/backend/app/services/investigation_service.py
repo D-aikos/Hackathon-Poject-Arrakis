@@ -1,8 +1,10 @@
-from fastapi import BackgroundTasks
-from src.backend.app.storage.repository import CaseRepository
-from src.backend.app.models.case import CaseJobState, JobStep
-from src.backend.app.schemas.common import StepState, CaseStatus
 import datetime
+
+from fastapi import BackgroundTasks
+from src.backend.app.models.case import CaseJobState, JobStep
+from src.backend.app.schemas.common import CaseStatus, StepState
+from src.backend.app.storage.repository import CaseRepository
+
 
 class InvestigationService:
     def __init__(self, repo: CaseRepository):
@@ -45,7 +47,12 @@ class InvestigationService:
             self.repo.set_status(case_id, CaseStatus.COMPLETED)
             
             # Save stub result
-            from src.backend.app.schemas.investigation import InvestigationResult, InvestigationMeta, FraudPattern, InvestigationHierarchy
+            from src.backend.app.schemas.investigation import (
+                FraudPattern,
+                InvestigationHierarchy,
+                InvestigationMeta,
+                InvestigationResult,
+            )
             result = InvestigationResult(
                 case_id=case_id,
                 summary="Investigation Complete.",

@@ -1,5 +1,6 @@
 from pydantic_settings import BaseSettings
 
+
 class Settings(BaseSettings):
     BOB_MODE: str = "mock"
     BOB_API_URL: str = ""

@@ -1,5 +1,7 @@
 import logging
+
 from .config import settings
+
 
 class RedactingFilter(logging.Filter):
     def filter(self, record):

@@ -1,9 +1,12 @@
 import threading
-from typing import List, Dict, Optional
-from .repository import CaseRepository
+from typing import Dict, List, Optional
+
 from src.backend.app.models.case import CaseModel
 from src.backend.app.schemas.evidence import EvidenceRecord
 from src.backend.app.schemas.investigation import InvestigationResult
+
+from .repository import CaseRepository
+
 
 class InMemoryCaseRepository(CaseRepository):
     def __init__(self):

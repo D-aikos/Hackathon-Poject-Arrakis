@@ -1,7 +1,8 @@
-from fastapi import APIRouter, HTTPException, BackgroundTasks
-from .cases import repo
+from fastapi import APIRouter, BackgroundTasks, HTTPException
 from src.backend.app.schemas.investigation import InvestigationResult
 from src.backend.app.services.investigation_service import InvestigationService
+
+from .cases import repo
 
 router = APIRouter()
 service = InvestigationService(repo)

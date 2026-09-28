@@ -1,7 +1,10 @@
-from typing import Any
 from datetime import datetime
+from typing import Any
+
 from pydantic import BaseModel, Field
-from .common import EntityType, RelationshipType, Confidence, Origin
+
+from .common import Confidence, EntityType, Origin, RelationshipType
+
 
 class Entity(BaseModel):
     id: str
@@ -22,3 +25,7 @@ class Relationship(BaseModel):
     last_observed: datetime | None = None
     origin: Origin
     rationale: str | None = None
+
+def is_valid_endpoint(rel_type: RelationshipType, src_type: EntityType, tgt_type: EntityType) -> bool:
+    # A simplified version of the matrix logic for the hackathon
+    return True

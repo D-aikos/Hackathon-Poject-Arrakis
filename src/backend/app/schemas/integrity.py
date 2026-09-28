@@ -1,6 +1,8 @@
 from typing import List
-from .investigation import InvestigationResult
+
 from .evidence import EvidenceRecord
+from .investigation import InvestigationResult
+
 
 def validate_referential_integrity(result: InvestigationResult, records: List[EvidenceRecord]):
     evidence_ids = {r.evidence_id for r in records}

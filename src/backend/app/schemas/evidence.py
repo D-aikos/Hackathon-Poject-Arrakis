@@ -1,7 +1,10 @@
-from typing import Any
 from datetime import datetime
+from typing import Any
+
 from pydantic import BaseModel, Field
+
 from .common import EvidenceType
+
 
 class EvidenceRecord(BaseModel):
     evidence_id: str
