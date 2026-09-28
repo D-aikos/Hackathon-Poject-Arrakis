@@ -121,6 +121,27 @@
         }
       }
     },
+    "/api/cases/demo": {
+      "post": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "Create Demo Case",
+        "operationId": "create_demo_case_api_cases_demo_post",
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CaseModel"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/cases/{case_id}/evidence": {
       "post": {
         "tags": [
@@ -225,6 +246,16 @@
               "type": "string",
               "title": "Case Id"
             }
+          },
+          {
+            "name": "force",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": false,
+              "title": "Force"
+            }
           }
         ],
         "responses": {
@@ -315,6 +346,55 @@
                 "schema": {
                   "$ref": "#/components/schemas/InvestigationResult"
                 }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/cases/{case_id}/explain": {
+      "get": {
+        "tags": [
+          "investigations"
+        ],
+        "summary": "Explain Relationship",
+        "operationId": "explain_relationship_api_cases__case_id__explain_get",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Case Id"
+            }
+          },
+          {
+            "name": "relationship_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Relationship Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
               }
             }
           },
