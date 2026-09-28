@@ -1,5 +1,9 @@
 import { CytoscapeGraph } from './CytoscapeGraph';
-import { ShieldAlert, AlertTriangle, CheckCircle2, Clock, Activity } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { ShieldAlert, AlertTriangle, CheckCircle2, Clock, Activity, FileText, Database } from 'lucide-react';
+import { HierarchyPanel } from './HierarchyPanel';
+import { EvidenceDrawer } from './EvidenceDrawer';
+import { useState } from 'react';
 
 interface InvestigationDashboardProps {
   data: any;
@@ -7,6 +11,11 @@ interface InvestigationDashboardProps {
 }
 
 export function InvestigationDashboard({ data, onBack }: InvestigationDashboardProps) {
+  const [selectedEvidenceId, setSelectedEvidenceId] = useState<string | null>(null);
+
+  const getEvidence = (id: string) => {
+    return data.evidence?.find((e: any) => e.id === id) || null;
+  };
 
   return (
     <div className="min-h-screen bg-[#0e0e0e] text-gray-100 flex flex-col font-sans w-full">
@@ -25,12 +34,21 @@ export function InvestigationDashboard({ data, onBack }: InvestigationDashboardP
             Case: {data.case_id}
           </h2>
         </div>
-        <button 
-          onClick={onBack}
-          className="text-xs font-semibold tracking-wider text-gray-400 hover:text-white transition-colors"
-        >
-          CLOSE CASE
-        </button>
+        <div className="flex items-center space-x-6">
+          <Link 
+            to={`/dashboard/${data.case_id}/brief`} 
+            className="flex items-center bg-[#1e1e1e] hover:bg-[#2a2a2a] border border-gray-700 px-3 py-1.5 rounded text-xs font-medium text-gray-300 transition-colors"
+          >
+            <FileText className="w-3.5 h-3.5 mr-1.5" />
+            Case Brief
+          </Link>
+          <button 
+            onClick={onBack}
+            className="text-xs font-semibold tracking-wider text-gray-400 hover:text-white transition-colors"
+          >
+            CLOSE CASE
+          </button>
+        </div>
       </header>
 
       {/* Main Workspace */}
@@ -61,7 +79,7 @@ export function InvestigationDashboard({ data, onBack }: InvestigationDashboardP
                 Event Timeline
              </h3>
              <div className="space-y-3">
-               {data.timeline.map((event, i) => (
+               {data.timeline.map((event: any, i: number) => (
                  <div key={event.id} className="flex items-start">
                    <div className="flex flex-col items-center mr-3 mt-1">
                      <div className="w-2 h-2 rounded-full bg-ibm-blue"></div>
@@ -99,7 +117,7 @@ export function InvestigationDashboard({ data, onBack }: InvestigationDashboardP
           <div className="p-6 border-b border-gray-800/80">
             <h3 className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-4">Key Findings</h3>
             <div className="space-y-4">
-              {data.findings.map(finding => (
+              {data.findings.map((finding: any) => (
                 <div key={finding.id} className="bg-[#1e1e1e] border border-gray-700 rounded-lg p-3">
                    <div className="flex items-center space-x-2 mb-1">
                      {finding.severity === 'CRITICAL' ? (
@@ -109,16 +127,28 @@ export function InvestigationDashboard({ data, onBack }: InvestigationDashboardP
                      )}
                      <span className="text-xs font-bold text-gray-200">{finding.title}</span>
                    </div>
-                   <p className="text-xs text-gray-400 pl-6">{finding.description}</p>
+                   <p className="text-xs text-gray-400 pl-6 mb-2">{finding.description}</p>
+                   {/* Fake Evidence Chip for demonstration */}
+                   <div className="pl-6">
+                     <button 
+                       onClick={() => setSelectedEvidenceId('ev1')}
+                       className="inline-flex items-center space-x-1 bg-gray-800 hover:bg-gray-700 text-gray-300 px-2 py-1 rounded text-[10px] font-mono transition-colors"
+                     >
+                       <Database className="w-3 h-3 text-ibm-blue" />
+                       <span>ev1</span>
+                     </button>
+                   </div>
                 </div>
               ))}
             </div>
           </div>
 
+          <HierarchyPanel nodes={data.hierarchy?.nodes || []} entities={data.entities || []} />
+
           <div className="p-6">
             <h3 className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-4">Recommended Actions</h3>
             <div className="space-y-3">
-              {data.recommendations.map(rec => (
+              {data.recommendations.map((rec: any) => (
                 <div key={rec.id} className="bg-ibm-dark border-l-2 border-bob-orange p-3">
                    <div className="flex items-start">
                      <CheckCircle2 className="w-4 h-4 text-bob-orange mr-2 shrink-0 mt-0.5" />
@@ -134,6 +164,11 @@ export function InvestigationDashboard({ data, onBack }: InvestigationDashboardP
 
         </div>
       </div>
+      
+      <EvidenceDrawer 
+        evidence={selectedEvidenceId ? getEvidence(selectedEvidenceId) : null} 
+        onClose={() => setSelectedEvidenceId(null)} 
+      />
     </div>
   );
 }

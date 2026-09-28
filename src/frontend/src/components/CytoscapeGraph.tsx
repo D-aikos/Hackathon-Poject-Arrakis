@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import cytoscape from 'cytoscape';
 
 interface CytoscapeGraphProps {
@@ -48,7 +48,7 @@ export function CytoscapeGraph({ entities, relationships }: CytoscapeGraphProps)
             'color': '#e0e0e0',
             'font-size': '12px',
             'font-family': 'Inter, sans-serif',
-            'font-weight': '500',
+            'font-weight': 'normal',
             'text-valign': 'bottom',
             'text-halign': 'center',
             'text-margin-y': 8,
@@ -105,7 +105,7 @@ export function CytoscapeGraph({ entities, relationships }: CytoscapeGraphProps)
             'label': 'data(label)',
             'font-size': '10px',
             'font-family': 'Inter, sans-serif',
-            'font-weight': '600',
+            'font-weight': 'bold',
             'color': '#9e9e9e',
             'text-rotation': 'autorotate',
             'text-margin-y': -12,

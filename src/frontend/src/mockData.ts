@@ -56,6 +56,14 @@ export const mockInvestigationData = {
   timeline: [
     { id: "t1", timestamp: "2026-09-28T10:00:00Z", event_type: "SIM_REISSUE", description: "SIM reissued for +91-9876543210" },
     { id: "t2", timestamp: "2026-09-28T10:15:00Z", event_type: "LOGIN", description: "Login to BOB-123456789 from new IP" },
-    { id: "t3", timestamp: "2026-09-28T10:20:00Z", event_type: "TRANSFER", description: "₹45,000 transferred to HDFC account" }
+  ],
+  hierarchy: {
+    nodes: [
+      { id: "h1", entity_id: "p1", role: "COORDINATOR", parent_entity_id: null, confidence: 0.95, rationale: "Central node connecting multiple mules and accounts." },
+      { id: "h2", entity_id: "p2", role: "MULE", parent_entity_id: "p1", confidence: 0.90, rationale: "Receives funds from victim and forwards them under direction of coordinator." }
+    ]
+  },
+  evidence: [
+    { id: "ev1", source_file: "transactions.csv", source_row: 12, attributes: { amount: "45000", sender: "BOB-123", receiver: "HDFC-987" }, raw: "2026-09-28T10:20:00Z,BOB-123,HDFC-987,45000,UPI", timestamp: "2026-09-28T10:20:00Z" }
   ]
 };

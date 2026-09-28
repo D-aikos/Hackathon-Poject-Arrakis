@@ -1,6 +1,6 @@
 import { useParams, useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import { api } from '../api';
+import { apiClient } from '../api/client';
 import { InvestigationProgress } from './InvestigationProgress';
 import { InvestigationDashboard } from './InvestigationDashboard';
 
@@ -11,7 +11,7 @@ export function InvestigationWrapper() {
   // 1. Poll the status API
   const { data: statusData } = useQuery({
     queryKey: ['caseStatus', caseId],
-    queryFn: () => api.getCaseStatus(caseId!),
+    queryFn: () => apiClient.getCaseStatus(caseId!),
     refetchInterval: (query) => {
       // If completed, stop polling (return false). Otherwise poll every 1.5s
       return query.state.data?.status === 'COMPLETED' ? false : 1500;
@@ -22,7 +22,7 @@ export function InvestigationWrapper() {
   // 2. Fetch full data once status is COMPLETED
   const { data: investigationData } = useQuery({
     queryKey: ['caseData', caseId],
-    queryFn: () => api.getCaseData(caseId!),
+    queryFn: () => apiClient.getCaseData(caseId!),
     enabled: statusData?.status === 'COMPLETED',
   });
 

@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useMutation } from '@tanstack/react-query';
-import { api } from '../api';
+import { apiClient } from '../api/client';
 import { Upload, Play, FileCheck, X, Activity, User, FileText, ShieldAlert } from 'lucide-react';
 
 interface UploadedFile {
@@ -22,11 +22,11 @@ export function CaseIntake() {
   const [isDragging, setIsDragging] = useState(false);
 
   const mutation = useMutation({
-    mutationFn: api.submitCase,
-    onSuccess: (data) => {
+    mutationFn: (payload: any) => apiClient.submitCase(payload),
+    onSuccess: (data: any) => {
       // Once submitted, navigate to the dashboard for that case ID
       // This will trigger the polling screen automatically!
-      navigate(`/dashboard/${data.caseId}`);
+      navigate(`/dashboard/${data.case_id}`);
     }
   });
 
