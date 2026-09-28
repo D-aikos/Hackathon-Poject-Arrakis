@@ -1,4 +1,4 @@
-import { X, Link2, Zap, AlertTriangle } from 'lucide-react';
+import { X, Link2, Zap } from 'lucide-react';
 
 interface RelationshipDetailPanelProps {
   relationship: any;

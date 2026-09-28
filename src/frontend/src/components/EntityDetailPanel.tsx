@@ -1,4 +1,4 @@
-import { X, Network, FileText } from 'lucide-react';
+import { X, Network } from 'lucide-react';
 
 interface EntityDetailPanelProps {
   entity: any;

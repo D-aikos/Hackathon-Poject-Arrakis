@@ -1,4 +1,4 @@
-import { X, Zap, ArrowRight, Database } from 'lucide-react';
+import { X, Zap, Database } from 'lucide-react';
 
 interface ExplainPanelProps {
   relationshipId: string;
@@ -6,7 +6,7 @@ interface ExplainPanelProps {
   onViewEvidence: (id: string) => void;
 }
 
-export function ExplainPanel({ relationshipId, onClose, onViewEvidence }: ExplainPanelProps) {
+export function ExplainPanel({ relationshipId: _relationshipId, onClose, onViewEvidence }: ExplainPanelProps) {
   return (
     <div className="absolute top-4 right-4 w-96 bg-[#161616]/95 backdrop-blur-xl border border-ibm-blue/30 rounded-xl shadow-[0_0_40px_rgba(15,98,254,0.15)] z-30 flex flex-col">
       <div className="flex items-center justify-between p-4 border-b border-gray-800">

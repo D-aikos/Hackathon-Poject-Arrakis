@@ -128,8 +128,8 @@ export function CytoscapeGraph({ entities, relationships, onNodeClick, onEdgeCli
         fit: true,
         randomize: false,
         componentSpacing: 120,
-        nodeRepulsion: (node: any) => 500000,
-        edgeElasticity: (edge: any) => 50,
+        nodeRepulsion: (_node: any) => 500000,
+        edgeElasticity: (_edge: any) => 50,
         nestingFactor: 5,
       }
     });

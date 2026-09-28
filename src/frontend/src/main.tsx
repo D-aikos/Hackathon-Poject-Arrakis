@@ -5,7 +5,7 @@ import './index.css'
 import App from './App.tsx'
 
 async function enableMocking() {
-  if (import.meta.env.MODE !== 'development') {
+  if (import.meta.env.VITE_USE_MOCKS !== 'true') {
     return
   }
   const { worker } = await import('./mocks/browser')
