@@ -1,3 +1,3 @@
-from .agent import MockBobAgent
+from .agent import MockBobAgent, LiveBobAgent
 
-__all__ = ["MockBobAgent"]
+__all__ = ["MockBobAgent", "LiveBobAgent"]
