@@ -3,6 +3,9 @@ import { Link } from 'react-router-dom';
 import { ShieldAlert, AlertTriangle, CheckCircle2, Clock, Activity, FileText, Database } from 'lucide-react';
 import { HierarchyPanel } from './HierarchyPanel';
 import { EvidenceDrawer } from './EvidenceDrawer';
+import { EntityDetailPanel } from './EntityDetailPanel';
+import { RelationshipDetailPanel } from './RelationshipDetailPanel';
+import { ExplainPanel } from './ExplainPanel';
 import { useState } from 'react';
 
 interface InvestigationDashboardProps {
@@ -12,10 +15,16 @@ interface InvestigationDashboardProps {
 
 export function InvestigationDashboard({ data, onBack }: InvestigationDashboardProps) {
   const [selectedEvidenceId, setSelectedEvidenceId] = useState<string | null>(null);
+  const [selectedEntityId, setSelectedEntityId] = useState<string | null>(null);
+  const [selectedRelationshipId, setSelectedRelationshipId] = useState<string | null>(null);
+  const [selectedExplainId, setSelectedExplainId] = useState<string | null>(null);
 
   const getEvidence = (id: string) => {
     return data.evidence?.find((e: any) => e.id === id) || null;
   };
+
+  const selectedEntity = data.entities.find((e: any) => e.id === selectedEntityId);
+  const selectedRelationship = data.relationships.find((r: any) => r.id === selectedRelationshipId);
 
   return (
     <div className="min-h-screen bg-[#0e0e0e] text-gray-100 flex flex-col font-sans w-full">
@@ -67,9 +76,34 @@ export function InvestigationDashboard({ data, onBack }: InvestigationDashboardP
             </p>
           </div>
 
-          {/* Cytoscape Container */}
           <div className="flex-1 relative z-0">
-             <CytoscapeGraph entities={data.entities} relationships={data.relationships} />
+             <CytoscapeGraph 
+               entities={data.entities} 
+               relationships={data.relationships} 
+               onNodeClick={(id) => { setSelectedEntityId(id); setSelectedRelationshipId(null); setSelectedExplainId(null); }}
+               onEdgeClick={(id) => { setSelectedRelationshipId(id); setSelectedEntityId(null); setSelectedExplainId(null); }}
+             />
+             {selectedEntity && (
+               <EntityDetailPanel 
+                 entity={selectedEntity} 
+                 relationships={data.relationships} 
+                 onClose={() => setSelectedEntityId(null)} 
+               />
+             )}
+             {selectedRelationship && !selectedExplainId && (
+               <RelationshipDetailPanel 
+                 relationship={selectedRelationship} 
+                 onClose={() => setSelectedRelationshipId(null)} 
+                 onExplain={(id) => setSelectedExplainId(id)}
+               />
+             )}
+             {selectedExplainId && (
+               <ExplainPanel 
+                 relationshipId={selectedExplainId}
+                 onClose={() => setSelectedExplainId(null)}
+                 onViewEvidence={(id) => setSelectedEvidenceId(id)}
+               />
+             )}
           </div>
 
           {/* Timeline Bottom Bar */}

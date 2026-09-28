@@ -4,9 +4,11 @@ import cytoscape from 'cytoscape';
 interface CytoscapeGraphProps {
   entities: any[];
   relationships: any[];
+  onNodeClick?: (id: string) => void;
+  onEdgeClick?: (id: string) => void;
 }
 
-export function CytoscapeGraph({ entities, relationships }: CytoscapeGraphProps) {
+export function CytoscapeGraph({ entities, relationships, onNodeClick, onEdgeClick }: CytoscapeGraphProps) {
   const containerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -130,6 +132,16 @@ export function CytoscapeGraph({ entities, relationships }: CytoscapeGraphProps)
         edgeElasticity: (edge: any) => 50,
         nestingFactor: 5,
       }
+    });
+
+    cy.on('tap', 'node', (e) => {
+      const id = e.target.id();
+      if (onNodeClick) onNodeClick(id);
+    });
+
+    cy.on('tap', 'edge', (e) => {
+      const id = e.target.id();
+      if (onEdgeClick) onEdgeClick(id);
     });
 
     return () => {
