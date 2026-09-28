@@ -1,19 +1,23 @@
-import { useState } from 'react';
+import { BrowserRouter, Routes, Route, useNavigate } from 'react-router-dom';
 import { CaseIntake } from './components/CaseIntake';
 import { InvestigationDashboard } from './components/InvestigationDashboard';
 
-function App() {
-  const [screen, setScreen] = useState<'intake' | 'dashboard'>('intake');
+function AppRoutes() {
+  const navigate = useNavigate();
 
   return (
-    <>
-      {screen === 'intake' && (
-        <CaseIntake onInvestigate={() => setScreen('dashboard')} />
-      )}
-      {screen === 'dashboard' && (
-        <InvestigationDashboard onBack={() => setScreen('intake')} />
-      )}
-    </>
+    <Routes>
+      <Route path="/" element={<CaseIntake onInvestigate={() => navigate('/dashboard')} />} />
+      <Route path="/dashboard" element={<InvestigationDashboard onBack={() => navigate('/')} />} />
+    </Routes>
+  );
+}
+
+function App() {
+  return (
+    <BrowserRouter>
+      <AppRoutes />
+    </BrowserRouter>
   );
 }
 
