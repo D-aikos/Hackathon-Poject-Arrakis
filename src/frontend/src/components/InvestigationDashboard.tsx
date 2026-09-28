@@ -34,8 +34,7 @@ export function InvestigationDashboard({ data, onBack }: InvestigationDashboardP
           <div className="flex items-center space-x-2">
             <ShieldAlert className="w-6 h-6 text-bob-orange" />
             <div className="flex space-x-1 items-center leading-none">
-                <span className="text-xl font-bold tracking-tight text-white">Fraud</span>
-                <span className="text-xl font-light tracking-tight text-ibm-blue">Graph</span>
+                <span className="text-xl font-bold tracking-tight text-white">Arrakis</span>
             </div>
           </div>
           <div className="h-6 w-px bg-gray-800"></div>

@@ -1,7 +1,7 @@
 {
   "openapi": "3.1.0",
   "info": {
-    "title": "FraudGraph API",
+    "title": "Arrakis API",
     "version": "1.0.0"
   },
   "paths": {

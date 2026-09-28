@@ -87,8 +87,7 @@ export function CaseIntake() {
              <ShieldAlert className="w-8 h-8 text-bob-orange" />
              <div className="flex flex-col">
                 <div className="flex space-x-1 items-center leading-none">
-                   <span className="text-2xl font-bold tracking-tight text-white">Fraud</span>
-                   <span className="text-2xl font-light tracking-tight text-ibm-blue">Graph</span>
+                   <span className="text-2xl font-bold tracking-tight text-white">Arrakis</span>
                 </div>
                 <span className="text-xs text-gray-500 font-medium tracking-wide mt-1 uppercase">Intelligence Platform</span>
              </div>

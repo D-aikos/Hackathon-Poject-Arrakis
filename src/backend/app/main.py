@@ -12,7 +12,7 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 
 setup_logging()
 
-app = FastAPI(title="FraudGraph API", version="1.0.0")
+app = FastAPI(title="Arrakis API", version="1.0.0")
 
 app.add_middleware(
     CORSMiddleware,
