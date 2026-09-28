@@ -1,23 +1,13 @@
-from typing import Any, Dict, Optional
+from typing import Any
 from datetime import datetime
 from pydantic import BaseModel, Field
-from enum import Enum
-
-class EvidenceType(str, Enum):
-    TRANSACTION = "TRANSACTION"
-    CALL = "CALL"
-    SIM = "SIM"
-    DEVICE = "DEVICE"
-    PERSON = "PERSON"
-    IP = "IP"
-    LOCATION = "LOCATION"
-    UNKNOWN = "UNKNOWN"
+from .common import EvidenceType
 
 class EvidenceRecord(BaseModel):
     evidence_id: str
     source_file: str
-    source_row: Optional[int] = None
+    source_row: int = Field(ge=1)
     type: EvidenceType
-    timestamp: Optional[datetime] = None
-    attributes: Dict[str, Any] = Field(default_factory=dict)
-    raw: str
+    timestamp: datetime | None = None
+    attributes: dict[str, Any]
+    raw: dict[str, str]

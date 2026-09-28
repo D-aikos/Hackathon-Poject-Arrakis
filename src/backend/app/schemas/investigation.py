@@ -1,45 +1,81 @@
-from typing import Any, Dict, List, Optional
 from datetime import datetime
 from pydantic import BaseModel, Field
+from .common import Confidence, Severity, Priority, Role, Basis
 from .graph import Entity, Relationship
 
 class TimelineEvent(BaseModel):
+    id: str
     timestamp: datetime
+    event_type: str
     description: str
-    evidence_ids: List[str]
+    entity_ids: list[str] = []
+    evidence_ids: list[str] = Field(min_length=1)
 
 class FraudPattern(BaseModel):
-    pattern_name: str
+    name: str
     description: str
-    confidence: float = Field(ge=0.0, le=1.0)
+    confidence: Confidence
+    indicators: list[str]
+    evidence_ids: list[str] = Field(min_length=1)
+
+class HierarchyNode(BaseModel):
+    entity_id: str
+    role: Role
+    parent_entity_id: str | None = None
+    confidence: Confidence
+    rationale: str
+    evidence_ids: list[str] = Field(min_length=1)
 
 class InvestigationHierarchy(BaseModel):
-    coordinator_entity_ids: List[str] = Field(default_factory=list)
-    mule_entity_ids: List[str] = Field(default_factory=list)
-    victim_entity_ids: List[str] = Field(default_factory=list)
+    nodes: list[HierarchyNode]
+    coordinator_entity_ids: list[str] = []
 
 class Finding(BaseModel):
     id: str
     title: str
     description: str
-    evidence_ids: List[str]
-    confidence: float = Field(ge=0.0, le=1.0)
-    severity: str
+    basis: Basis
+    confidence: Confidence
+    severity: Severity
+    entity_ids: list[str] = []
+    evidence_ids: list[str] = Field(min_length=1)
+    uncertainty_note: str | None = None
 
 class Recommendation(BaseModel):
     id: str
     action: str
     rationale: str
-    evidence_ids: List[str]
-    priority: str
+    evidence_ids: list[str] = Field(min_length=1)
+    priority: Priority
+
+class Signal(BaseModel):
+    id: str
+    signal_type: str
+    description: str
+    entity_ids: list[str]
+    evidence_ids: list[str] = Field(min_length=1)
+    metrics: dict[str, float | int | str] = {}
+
+class InvestigationMeta(BaseModel):
+    schema_version: str
+    agent: str
+    prompt_version: str
+    generated_at: datetime
+    degraded: bool = False
+    warnings: list[str] = []
+    dropped_items: dict[str, int] = {}
+    timings_ms: dict[str, int] = {}
 
 class InvestigationResult(BaseModel):
     case_id: str
     summary: str
-    entities: List[Entity]
-    relationships: List[Relationship]
-    fraud_pattern: Optional[FraudPattern] = None
-    hierarchy: Optional[InvestigationHierarchy] = None
-    timeline: List[TimelineEvent] = Field(default_factory=list)
-    findings: List[Finding] = Field(default_factory=list)
-    recommendations: List[Recommendation] = Field(default_factory=list)
+    entities: list[Entity]
+    relationships: list[Relationship]
+    fraud_pattern: FraudPattern
+    hierarchy: InvestigationHierarchy
+    timeline: list[TimelineEvent]
+    findings: list[Finding]
+    recommendations: list[Recommendation]
+    signals: list[Signal] = []
+    limitations: list[str] = []
+    meta: InvestigationMeta
