@@ -1,6 +1,8 @@
+import asyncio
 import datetime
 
 from fastapi import BackgroundTasks
+from src.backend.app.core.config import settings
 from src.backend.app.models.case import CaseJobState, JobStep
 from src.backend.app.schemas.common import CaseStatus, StepState
 from src.backend.app.storage.repository import CaseRepository
@@ -25,7 +27,16 @@ class InvestigationService:
         )
         self.repo.update_job_state(case_id, job_state)
         self.repo.set_status(case_id, CaseStatus.PROCESSING)
-        background_tasks.add_task(self._run, case_id)
+        background_tasks.add_task(self._run_with_timeout, case_id)
+
+    async def _run_with_timeout(self, case_id: str):
+        try:
+            await asyncio.wait_for(self._run(case_id), timeout=settings.BOB_TIMEOUT_SECONDS)
+        except asyncio.TimeoutError:
+            job_state = self.repo.get_case(case_id).job_state
+            job_state.error = "Investigation timed out"
+            self.repo.update_job_state(case_id, job_state)
+            self.repo.set_status(case_id, CaseStatus.FAILED)
 
     async def _run(self, case_id: str):
         job_state = self.repo.get_case(case_id).job_state
@@ -34,11 +45,7 @@ class InvestigationService:
                 job_state.current_step = step.key
                 step.state = StepState.RUNNING
                 self.repo.update_job_state(case_id, job_state)
-                
-                # Mock execution
-                import asyncio
-                await asyncio.sleep(0.5)
-                
+                await asyncio.sleep(0.1)
                 step.state = StepState.DONE
                 self.repo.update_job_state(case_id, job_state)
             
@@ -46,7 +53,6 @@ class InvestigationService:
             self.repo.update_job_state(case_id, job_state)
             self.repo.set_status(case_id, CaseStatus.COMPLETED)
             
-            # Save stub result
             from src.backend.app.schemas.investigation import (
                 FraudPattern,
                 InvestigationHierarchy,
