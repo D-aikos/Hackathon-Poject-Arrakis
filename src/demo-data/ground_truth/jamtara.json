@@ -1,0 +1,95 @@
+{
+  "scenario": "jamtara_sim_swap",
+  "seed": 1337,
+  "expected_pattern": "SIM_SWAP_ENABLED_UPI_FRAUD",
+  "coordinator_entity_ids": [
+    "PERSON:PER-001"
+  ],
+  "mule_entity_ids": [
+    "PERSON:PER-002",
+    "PERSON:PER-003",
+    "PERSON:PER-004",
+    "PERSON:PER-005"
+  ],
+  "victim_entity_ids": [
+    "PERSON:PER-101",
+    "PERSON:PER-102",
+    "PERSON:PER-103",
+    "PERSON:PER-104",
+    "PERSON:PER-105",
+    "PERSON:PER-106",
+    "PERSON:PER-107",
+    "PERSON:PER-108",
+    "PERSON:PER-109",
+    "PERSON:PER-110",
+    "PERSON:PER-111",
+    "PERSON:PER-112"
+  ],
+  "mule_account_entity_ids": [
+    "ACCOUNT:ACC-101",
+    "ACCOUNT:ACC-102",
+    "ACCOUNT:ACC-103",
+    "ACCOUNT:ACC-104",
+    "ACCOUNT:ACC-105",
+    "ACCOUNT:ACC-106"
+  ],
+  "collector_account_entity_id": "ACCOUNT:ACC-900",
+  "shared_ip_entity_ids": [
+    "IP:203.0.113.45"
+  ],
+  "shared_device_entity_ids": [
+    "DEVICE:DEV-A",
+    "DEVICE:DEV-B",
+    "DEVICE:DEV-C"
+  ],
+  "hierarchy_edges": [
+    {
+      "parent": "PERSON:PER-001",
+      "child": "PERSON:PER-002"
+    },
+    {
+      "parent": "PERSON:PER-001",
+      "child": "PERSON:PER-003"
+    },
+    {
+      "parent": "PERSON:PER-001",
+      "child": "PERSON:PER-004"
+    },
+    {
+      "parent": "PERSON:PER-001",
+      "child": "PERSON:PER-005"
+    }
+  ],
+  "decoys": {
+    "not_mules": [
+      "ACCOUNT:ACC-M1",
+      "DEVICE:DEV-L1"
+    ],
+    "not_victims": []
+  },
+  "required_findings": [
+    {
+      "key": "shared_device_infrastructure",
+      "entity_any_of": [
+        "DEVICE:DEV-A"
+      ],
+      "min_evidence_files": 2
+    },
+    {
+      "key": "sim_activation_precedes_activity",
+      "min_evidence_files": 3
+    },
+    {
+      "key": "funds_move_through_mules_to_collector",
+      "entity_any_of": [
+        "ACCOUNT:ACC-900"
+      ],
+      "min_evidence_files": 2
+    }
+  ],
+  "expected_counts": {
+    "evidence_records": 295,
+    "entities": 0,
+    "relationships": 0
+  }
+}

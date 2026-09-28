@@ -9,7 +9,7 @@ from src.backend.app.schemas.bob import BobAnalysis
 class PromptManager:
     def __init__(self, prompts_dir: str = None):
         if not prompts_dir:
-            base_dir = Path(__file__).parent.parent.parent.parent.parent
+            base_dir = Path(__file__).parent.parent.parent.parent
             prompts_dir = str(base_dir / "prompts")
         self.prompts_dir = Path(prompts_dir)
         

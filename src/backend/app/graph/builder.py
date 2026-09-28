@@ -31,10 +31,10 @@ class DeterministicGraphBuilder(GraphBuilderPort):
                     target_entity_id=tgt_id,
                     relationship_type=rel_type,
                     confidence=1.0,
-                    evidence_ids=[],
+                    evidence_ids=[ev_id] if ev_id else ["NO_EVIDENCE"],
                     origin=Origin.DETERMINISTIC
                 )
-            if ev_id not in relationships[rel_id].evidence_ids:
+            elif ev_id and ev_id not in relationships[rel_id].evidence_ids:
                 relationships[rel_id].evidence_ids.append(ev_id)
         
         for rec in evidence:
@@ -49,9 +49,9 @@ class DeterministicGraphBuilder(GraphBuilderPort):
                 add_relationship(tgt, upi, RelationshipType.HAS_UPI, ev_id)
                 
             elif rec.type == EvidenceType.CALL:
-                src = add_entity(EntityType.PHONE, attrs.get("caller_number"), ev_id)
-                tgt = add_entity(EntityType.PHONE, attrs.get("receiver_number"), ev_id)
-                tower = add_entity(EntityType.CELL_TOWER, attrs.get("cell_tower_id"), ev_id)
+                src = add_entity(EntityType.PHONE, attrs.get("caller_number") or attrs.get("caller_phone"), ev_id)
+                tgt = add_entity(EntityType.PHONE, attrs.get("receiver_number") or attrs.get("receiver_phone"), ev_id)
+                tower = add_entity(EntityType.CELL_TOWER, attrs.get("cell_tower_id") or attrs.get("tower_id"), ev_id)
                 add_relationship(src, tgt, RelationshipType.CALLED, ev_id)
                 add_relationship(src, tower, RelationshipType.OBSERVED_AT, ev_id)
 

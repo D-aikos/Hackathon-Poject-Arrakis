@@ -46,8 +46,8 @@ class LiveBobAgent(BobAgentPort):
         self.model = settings.BOB_MODEL
         
     async def analyze(self, package: EvidencePackage) -> BobAnalysis:
-        if not self.api_key or not self.api_url:
-            raise ValueError("LiveBobAgent requires BOB_API_KEY and BOB_API_URL.")
+        if not self.api_key:
+            raise ValueError("LiveBobAgent requires BOB_API_KEY.")
             
         system_prompt = self.prompt_manager.render_system()
         
@@ -65,26 +65,65 @@ class LiveBobAgent(BobAgentPort):
         }
         
         user_prompt = self.prompt_manager.render_task(placeholders)
+        full_prompt = f"{system_prompt}\n\n{user_prompt}\n\nPlease respond with ONLY raw valid JSON, no markdown formatting or extra text."
         
-        async with httpx.AsyncClient(timeout=settings.BOB_TIMEOUT_SECONDS) as client:
-            headers = {
-                "Authorization": f"Bearer {self.api_key}",
-                "Content-Type": "application/json"
-            }
-            payload = {
-                "model": self.model,
-                "messages": [
-                    {"role": "system", "content": system_prompt},
-                    {"role": "user", "content": user_prompt}
-                ],
-                "response_format": {"type": "json_object"}
-            }
+        import asyncio
+        import os
+        import tempfile
+        import logging
+        
+        logger = logging.getLogger(__name__)
+        logger.info("Invoking local bob shell...")
+        
+        env = os.environ.copy()
+        env["BOB_API_KEY"] = self.api_key
+        
+        # Write prompt to a temporary file to avoid shell escaping issues with massive prompts
+        with tempfile.NamedTemporaryFile(mode='w', delete=False, encoding='utf-8') as f:
+            f.write(full_prompt)
+            temp_prompt_path = f.name
             
-            response = await client.post(self.api_url, json=payload, headers=headers)
-            response.raise_for_status()
+        try:
+            import shutil
+            bob_executable = shutil.which("bob")
+            if not bob_executable:
+                raise RuntimeError("bob CLI executable not found in PATH")
+                
+            process = await asyncio.create_subprocess_exec(
+                bob_executable, "run", "-f", "json",
+                stdin=asyncio.subprocess.PIPE,
+                stdout=asyncio.subprocess.PIPE,
+                stderr=asyncio.subprocess.PIPE,
+                env=env
+            )
+            stdout, stderr = await process.communicate(input=full_prompt.encode('utf-8'))
             
-            data = response.json()
-            content = data["choices"][0]["message"]["content"]
+            if process.returncode != 0:
+                logger.error(f"Bob shell error: {stderr.decode('utf-8', errors='ignore')}")
+                raise RuntimeError(f"Bob shell failed with exit code {process.returncode}: {stderr.decode('utf-8', errors='ignore')}")
+                
+            raw_output = stdout.decode('utf-8', errors='ignore').strip()
             
+            try:
+                cli_json = json.loads(raw_output)
+                content = cli_json.get("last_message", "")
+            except json.JSONDecodeError:
+                content = raw_output
+            
+            # Clean up potential markdown formatting from the CLI output
+            if content.startswith("```json"):
+                content = content[7:]
+            if content.startswith("```"):
+                content = content[3:]
+            if content.endswith("```"):
+                content = content[:-3]
+                
+            content = content.strip()
+            print(f"DEBUG BOB OUTPUT CONTENT: {content}")
             return BobAnalysis.model_validate_json(content)
+            
+        finally:
+            if os.path.exists(temp_prompt_path):
+                os.unlink(temp_prompt_path)
+
 

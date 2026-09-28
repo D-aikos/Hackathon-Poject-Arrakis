@@ -121,7 +121,27 @@ class InvestigationService:
             from src.backend.app.schemas.investigation import (
                 InvestigationMeta,
                 InvestigationResult,
+                TimelineEvent,
+                Finding,
+                Recommendation,
             )
+            import uuid
+            
+            timeline_events = [
+                TimelineEvent(**t.model_dump(), id=f"te-{uuid.uuid4().hex[:8]}")
+                for t in analysis.timeline
+            ]
+            
+            mapped_findings = [
+                Finding(**f.model_dump(), id=f"fn-{uuid.uuid4().hex[:8]}")
+                for f in analysis.findings
+            ]
+            
+            mapped_recs = [
+                Recommendation(**r.model_dump(), id=f"rec-{uuid.uuid4().hex[:8]}")
+                for r in analysis.recommendations
+            ]
+            
             result = InvestigationResult(
                 case_id=case_id,
                 summary=analysis.summary,
@@ -129,14 +149,16 @@ class InvestigationService:
                 relationships=relationships,
                 fraud_pattern=analysis.fraud_pattern,
                 hierarchy=analysis.hierarchy,
-                timeline=analysis.timeline,
-                findings=analysis.findings,
-                recommendations=analysis.recommendations,
+                timeline=timeline_events,
+                findings=mapped_findings,
+                recommendations=mapped_recs,
                 limitations=analysis.limitations,
                 meta=InvestigationMeta(schema_version="0.1.0", agent="BobMock", prompt_version="1.0", generated_at=datetime.datetime.utcnow())
             )
             self.repo.save_result(case_id, result)
         except Exception as e:
+            import traceback
+            traceback.print_exc()
             job_state.error = str(e)
             self.repo.update_job_state(case_id, job_state)
             self.repo.set_status(case_id, CaseStatus.FAILED)

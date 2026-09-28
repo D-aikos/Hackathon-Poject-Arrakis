@@ -48,4 +48,24 @@ def create_demo_case():
         status=CaseStatus.EVIDENCE_UPLOADED,
         created_at=datetime.utcnow()
     )
-    return repo.create_case(case)
+    repo.create_case(case)
+    
+    # Load demo evidence data
+    import os
+    from src.backend.app.ingestion.parser import CSVParser
+    
+    demo_dir = os.path.join("src", "demo-data", "jamtara")
+    if os.path.exists(demo_dir):
+        parser = CSVParser()
+        all_records = []
+        for filename in os.listdir(demo_dir):
+            if filename.endswith(".csv"):
+                file_path = os.path.join(demo_dir, filename)
+                with open(file_path, "rb") as f:
+                    content = f.read()
+                records = parser.parse_file(content, filename)
+                all_records.extend(records)
+        if all_records:
+            repo.save_records(case.case_id, all_records)
+            
+    return case

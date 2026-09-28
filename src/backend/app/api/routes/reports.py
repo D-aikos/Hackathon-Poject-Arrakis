@@ -21,8 +21,12 @@ def get_report(case_id: str, format: str = "json", accept: Optional[str] = Heade
         fmt = "pdf"
         
     if fmt == "markdown":
-        return {"markdown": "# Report\nStub"}
+        from src.backend.app.reporting.brief import BriefGenerator
+        generator = BriefGenerator()
+        evidence_index = {ev.evidence_id: ev for ev in case.evidence}
+        markdown = generator.generate_markdown(case, result, evidence_index)
+        return {"markdown": markdown}
     elif fmt == "pdf":
-        return {"pdf": "base64stub"}
+        return {"pdf": "base64stub_pdf_generation_not_implemented"}
     
-    return {"case_id": case_id, "format": "json"}
+    return {"case_id": case_id, "format": "json", "report": result.model_dump()}
