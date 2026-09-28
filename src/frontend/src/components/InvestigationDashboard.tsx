@@ -1,14 +1,13 @@
 import React from 'react';
 import { CytoscapeGraph } from './CytoscapeGraph';
-import { mockInvestigationData } from '../mockData';
 import { ShieldAlert, AlertTriangle, CheckCircle2, Clock, Activity } from 'lucide-react';
 
 interface InvestigationDashboardProps {
+  data: any;
   onBack: () => void;
 }
 
-export function InvestigationDashboard({ onBack }: InvestigationDashboardProps) {
-  const data = mockInvestigationData;
+export function InvestigationDashboard({ data, onBack }: InvestigationDashboardProps) {
 
   return (
     <div className="min-h-screen bg-[#0e0e0e] text-gray-100 flex flex-col font-sans w-full">

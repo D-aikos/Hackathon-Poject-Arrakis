@@ -1,4 +1,7 @@
 import React, { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { useMutation } from '@tanstack/react-query';
+import { api } from '../api';
 import { Upload, Play, FileCheck, X, Activity, User, FileText, ShieldAlert } from 'lucide-react';
 
 interface UploadedFile {
@@ -9,18 +12,23 @@ interface UploadedFile {
   recordCount: number;
 }
 
-interface CaseIntakeProps {
-  onInvestigate: () => void;
-}
-
-export function CaseIntake({ onInvestigate }: CaseIntakeProps) {
+export function CaseIntake() {
+  const navigate = useNavigate();
   const [caseName, setCaseName] = useState('');
   const [investigatorName, setInvestigatorName] = useState('');
   const [investigationDate, setInvestigationDate] = useState(new Date().toISOString().split('T')[0]);
   const [caseDescription, setCaseDescription] = useState('');
   const [files, setFiles] = useState<UploadedFile[]>([]);
   const [isDragging, setIsDragging] = useState(false);
-  const [isStarting, setIsStarting] = useState(false);
+
+  const mutation = useMutation({
+    mutationFn: api.submitCase,
+    onSuccess: (data) => {
+      // Once submitted, navigate to the dashboard for that case ID
+      // This will trigger the polling screen automatically!
+      navigate(`/dashboard/${data.caseId}`);
+    }
+  });
 
   const handleDragOver = (e: React.DragEvent) => {
     e.preventDefault();
@@ -53,12 +61,17 @@ export function CaseIntake({ onInvestigate }: CaseIntakeProps) {
 
   const startInvestigation = () => {
     if (!caseName || !investigatorName || files.length === 0) return;
-    setIsStarting(true);
-    setTimeout(() => {
-      setIsStarting(false);
-      onInvestigate();
-    }, 1500);
+    
+    mutation.mutate({
+      caseName,
+      investigatorName,
+      investigationDate,
+      caseDescription,
+      files
+    });
   };
+
+  const isStarting = mutation.isPending;
 
   return (
     <div className="min-h-screen bg-[#0e0e0e] text-gray-100 flex flex-col items-center py-10 px-4 sm:px-6 lg:px-8 font-sans w-full relative">
