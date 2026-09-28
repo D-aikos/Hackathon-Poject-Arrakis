@@ -4,6 +4,7 @@ from typing import List
 from src.backend.app.schemas.bob import BobAnalysis
 from src.backend.app.schemas.evidence import EvidenceRecord
 from src.backend.app.schemas.graph import Entity, Relationship
+from src.backend.app.schemas.package import EvidencePackage
 
 
 class IngestionPort(ABC):
@@ -18,5 +19,5 @@ class GraphBuilderPort(ABC):
 
 class BobAgentPort(ABC):
     @abstractmethod
-    async def analyze(self, entities: List[Entity], relationships: List[Relationship]) -> BobAnalysis:
+    async def analyze(self, package: "EvidencePackage") -> BobAnalysis:
         pass

@@ -89,9 +89,14 @@ class InvestigationService:
             job_state.steps[4].state = StepState.RUNNING
             self.repo.update_job_state(case_id, job_state)
             
-            from src.backend.app.bob.agent import MockBobAgent
-            agent = MockBobAgent()
-            analysis = await agent.analyze(entities, relationships)
+            if settings.BOB_MODE == "live":
+                from src.backend.app.bob.agent import LiveBobAgent
+                agent = LiveBobAgent()
+            else:
+                from src.backend.app.bob.agent import MockBobAgent
+                agent = MockBobAgent()
+            
+            analysis = await agent.analyze(package)
             
             job_state.steps[4].state = StepState.DONE
             self.repo.update_job_state(case_id, job_state)
