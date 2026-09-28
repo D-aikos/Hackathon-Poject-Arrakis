@@ -9,7 +9,11 @@ interface UploadedFile {
   recordCount: number;
 }
 
-export function CaseIntake() {
+interface CaseIntakeProps {
+  onInvestigate: () => void;
+}
+
+export function CaseIntake({ onInvestigate }: CaseIntakeProps) {
   const [caseName, setCaseName] = useState('');
   const [investigatorName, setInvestigatorName] = useState('');
   const [investigationDate, setInvestigationDate] = useState(new Date().toISOString().split('T')[0]);
@@ -52,8 +56,8 @@ export function CaseIntake() {
     setIsStarting(true);
     setTimeout(() => {
       setIsStarting(false);
-      alert('Investigation Started! (Mock payload ready for Dev 1)');
-    }, 2000);
+      onInvestigate();
+    }, 1500);
   };
 
   return (
