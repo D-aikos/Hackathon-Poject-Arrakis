@@ -8,7 +8,7 @@
 
 | Field | Value |
 |---|---|
-| **Team Name** | The_Exploiters |
+| **Team Name** | ATREIDES |
 | **Track** | [AI / DevOps / Sustainability / Open] |
 | **Team Lead** | Dhaval — dhaval.btmtcs1242911@nfsu.ac.in |
 | **Members** | Abhinav, Dheemanath, Tanmay |
