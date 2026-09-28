@@ -32,6 +32,11 @@ export function CytoscapeGraph({ entities, relationships }: CytoscapeGraphProps)
       }))
     ];
 
+    // High quality SVG icons (Lucide) URL-encoded for Cytoscape background-image
+    const iconPerson = `data:image/svg+xml;utf8,%3Csvg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="%23f26622" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"%3E%3Cpath d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"%3E%3C/path%3E%3Ccircle cx="12" cy="7" r="4"%3E%3C/circle%3E%3C/svg%3E`;
+    const iconPhone = `data:image/svg+xml;utf8,%3Csvg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="%2378a9ff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"%3E%3Cpath d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"%3E%3C/path%3E%3C/svg%3E`;
+    const iconAccount = `data:image/svg+xml;utf8,%3Csvg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="%2342be65" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"%3E%3Crect width="20" height="14" x="2" y="5" rx="2"%3E%3C/rect%3E%3Cline x1="2" x2="22" y1="10" y2="10"%3E%3C/line%3E%3C/svg%3E`;
+
     const cy = cytoscape({
       container: containerRef.current,
       elements: elements,
@@ -40,59 +45,68 @@ export function CytoscapeGraph({ entities, relationships }: CytoscapeGraphProps)
           selector: 'node',
           style: {
             'label': 'data(label)',
-            'color': '#ffffff',
-            'font-size': '11px',
+            'color': '#e0e0e0',
+            'font-size': '12px',
             'font-family': 'Inter, sans-serif',
-            'font-weight': '600',
-            'text-valign': 'center',
+            'font-weight': '500',
+            'text-valign': 'bottom',
             'text-halign': 'center',
-            'shape': 'roundrectangle',
-            'width': 'label',
-            'height': 'label',
-            'padding': '12px',
-            'background-color': '#1f1f1f',
-            'border-width': 1.5,
+            'text-margin-y': 8,
+            'shape': 'ellipse',
+            'width': 48,
+            'height': 48,
+            'background-color': '#161616',
+            'border-width': 2,
             'border-color': '#333333',
-            'text-outline-width': 0,
+            'text-outline-color': '#0e0e0e',
+            'text-outline-width': 3,
+            'background-fit': 'cover',
+            'background-image-crossorigin': 'anonymous'
           }
         },
         {
           selector: 'node[type="PERSON"]',
           style: {
-            'background-color': '#2a1610',
             'border-color': '#f26622',
-            'color': '#f26622'
+            'background-image': iconPerson,
+            'background-width': '60%',
+            'background-height': '60%',
+            'background-color': '#2a1610'
           }
         },
         {
           selector: 'node[type="ACCOUNT"]',
           style: {
-            'background-color': '#0d2214',
             'border-color': '#24a148',
-            'color': '#42be65'
+            'background-image': iconAccount,
+            'background-width': '60%',
+            'background-height': '60%',
+            'background-color': '#0d2214'
           }
         },
         {
           selector: 'node[type="PHONE"]',
           style: {
-            'background-color': '#0f1b29',
             'border-color': '#0f62fe',
-            'color': '#78a9ff'
+            'background-image': iconPhone,
+            'background-width': '60%',
+            'background-height': '60%',
+            'background-color': '#0f1b29'
           }
         },
         {
           selector: 'edge',
           style: {
             'width': 1.5,
-            'line-color': '#4d4d4d',
-            'target-arrow-color': '#4d4d4d',
+            'line-color': '#3a3a3a',
+            'target-arrow-color': '#3a3a3a',
             'target-arrow-shape': 'triangle',
             'curve-style': 'bezier',
             'label': 'data(label)',
-            'font-size': '9px',
+            'font-size': '10px',
             'font-family': 'Inter, sans-serif',
-            'font-weight': 'bold',
-            'color': '#8d8d8d',
+            'font-weight': '600',
+            'color': '#9e9e9e',
             'text-rotation': 'autorotate',
             'text-margin-y': -12,
             'text-background-opacity': 1,
@@ -106,14 +120,14 @@ export function CytoscapeGraph({ entities, relationships }: CytoscapeGraphProps)
         name: 'cose',
         padding: 50,
         animate: true,
-        idealEdgeLength: 150,
+        idealEdgeLength: 200,
         nodeOverlap: 20,
         refresh: 20,
         fit: true,
         randomize: false,
-        componentSpacing: 100,
-        nodeRepulsion: (node: any) => 400000,
-        edgeElasticity: (edge: any) => 100,
+        componentSpacing: 120,
+        nodeRepulsion: (node: any) => 500000,
+        edgeElasticity: (edge: any) => 50,
         nestingFactor: 5,
       }
     });
