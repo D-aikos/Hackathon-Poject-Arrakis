@@ -1,6 +1,18 @@
 from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+from src.backend.app.api.routes import cases
 
 app = FastAPI(title="FraudGraph API", version="1.0.0")
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+app.include_router(cases.router, prefix="/api/cases", tags=["cases"])
 
 @app.get("/health")
 def health_check():
