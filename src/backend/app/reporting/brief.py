@@ -7,7 +7,7 @@ class BriefGenerator:
         md = []
         
         md.append(f"# Investigative Case Brief: {case.name}")
-        md.append(f"**Case ID:** {case.id} | **Generated At:** {now_utc}")
+        md.append(f"**Case ID:** {case.case_id} | **Generated At:** {now_utc}")
         md.append(f"**Agent Mode:** {result.meta.agent} | **Schema:** {result.meta.schema_version}")
         md.append("\n---\n")
         

@@ -23,7 +23,8 @@ def get_report(case_id: str, format: str = "json", accept: Optional[str] = Heade
     if fmt == "markdown":
         from src.backend.app.reporting.brief import BriefGenerator
         generator = BriefGenerator()
-        evidence_index = {ev.evidence_id: ev for ev in case.evidence}
+        evidence_records = repo.get_records(case_id)
+        evidence_index = {ev.evidence_id: ev for ev in evidence_records}
         markdown = generator.generate_markdown(case, result, evidence_index)
         return {"markdown": markdown}
     elif fmt == "pdf":

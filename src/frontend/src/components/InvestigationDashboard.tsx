@@ -18,6 +18,7 @@ export function InvestigationDashboard({ data, onBack }: InvestigationDashboardP
   const [selectedEntityId, setSelectedEntityId] = useState<string | null>(null);
   const [selectedRelationshipId, setSelectedRelationshipId] = useState<string | null>(null);
   const [selectedExplainId, setSelectedExplainId] = useState<string | null>(null);
+  const [sidebarTab, setSidebarTab] = useState<'overview' | 'findings' | 'hierarchy' | 'actions'>('overview');
 
   const getEvidence = (id: string) => {
     return data.evidence?.find((e: any) => e.id === id) || null;
@@ -132,68 +133,116 @@ export function InvestigationDashboard({ data, onBack }: InvestigationDashboardP
         </div>
 
         {/* Right Side: Bob AI Analysis Panel */}
-        <div className="w-96 border-l border-gray-800/80 bg-[#121212] shrink-0 flex flex-col overflow-y-auto shadow-[-10px_0_30px_rgba(0,0,0,0.5)] z-20">
+        <div className="w-[450px] border-l border-gray-800/80 bg-[#121212] shrink-0 flex flex-col shadow-[-10px_0_30px_rgba(0,0,0,0.5)] z-20">
           
-          <div className="p-6 border-b border-gray-800/80 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-bob-orange/10 via-[#121212] to-[#121212]">
-            <div className="flex items-center space-x-2 mb-4">
-              <span className="w-2 h-2 rounded-full bg-green-500 animate-pulse"></span>
-              <h2 className="text-xs font-bold uppercase tracking-widest text-bob-orange">Bob AI Analysis</h2>
-            </div>
-            <h3 className="text-lg font-bold text-white mb-2">{data.fraud_pattern.name}</h3>
-            <p className="text-sm text-gray-400 leading-relaxed">
-              {data.fraud_pattern.description}
-            </p>
-            <div className="mt-4 inline-flex items-center space-x-1 bg-ibm-blue/10 border border-ibm-blue/20 text-ibm-blue px-2 py-1 rounded text-xs font-bold">
-               <span>Confidence: {(data.fraud_pattern.confidence * 100).toFixed(0)}%</span>
-            </div>
+          <div className="flex items-center space-x-2 px-6 py-4 border-b border-gray-800/80 bg-[#161616]">
+            <span className="w-2 h-2 rounded-full bg-green-500 animate-pulse shadow-[0_0_8px_rgba(34,197,94,0.6)]"></span>
+            <h2 className="text-xs font-bold uppercase tracking-widest text-bob-orange flex-1">Bob AI Agent</h2>
           </div>
 
-          <div className="p-6 border-b border-gray-800/80">
-            <h3 className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-4">Key Findings</h3>
-            <div className="space-y-4">
-              {data.findings.map((finding: any) => (
-                <div key={finding.id} className="bg-[#1e1e1e] border border-gray-700 rounded-lg p-3">
-                   <div className="flex items-center space-x-2 mb-1">
-                     {finding.severity === 'CRITICAL' ? (
-                       <AlertTriangle className="w-4 h-4 text-red-500" />
-                     ) : (
-                       <AlertTriangle className="w-4 h-4 text-yellow-500" />
-                     )}
-                     <span className="text-xs font-bold text-gray-200">{finding.title}</span>
-                   </div>
-                   <p className="text-xs text-gray-400 pl-6 mb-2">{finding.description}</p>
-                   {/* Fake Evidence Chip for demonstration */}
-                   <div className="pl-6">
-                     <button 
-                       onClick={() => setSelectedEvidenceId('ev1')}
-                       className="inline-flex items-center space-x-1 bg-gray-800 hover:bg-gray-700 text-gray-300 px-2 py-1 rounded text-[10px] font-mono transition-colors"
-                     >
-                       <Database className="w-3 h-3 text-ibm-blue" />
-                       <span>ev1</span>
-                     </button>
-                   </div>
-                </div>
-              ))}
-            </div>
+          {/* Tabs */}
+          <div className="flex border-b border-gray-800/80 bg-[#0e0e0e] px-2 pt-2">
+            {[
+              { id: 'overview', label: 'Pattern' },
+              { id: 'findings', label: 'Findings', badge: data.findings.length },
+              { id: 'hierarchy', label: 'Network' },
+              { id: 'actions', label: 'Actions', badge: data.recommendations.length }
+            ].map(tab => (
+              <button
+                key={tab.id}
+                onClick={() => setSidebarTab(tab.id as any)}
+                className={`flex-1 pb-2 pt-1 text-xs font-bold tracking-wider uppercase border-b-2 transition-all ${
+                  sidebarTab === tab.id 
+                    ? 'border-ibm-blue text-white bg-ibm-blue/5' 
+                    : 'border-transparent text-gray-500 hover:text-gray-300 hover:bg-gray-800/50'
+                }`}
+              >
+                {tab.label}
+                {tab.badge !== undefined && (
+                  <span className={`ml-1.5 px-1.5 py-0.5 rounded-full text-[9px] ${
+                    sidebarTab === tab.id ? 'bg-ibm-blue text-white' : 'bg-gray-800 text-gray-400'
+                  }`}>
+                    {tab.badge}
+                  </span>
+                )}
+              </button>
+            ))}
           </div>
 
-          <HierarchyPanel nodes={data.hierarchy?.nodes || []} entities={data.entities || []} />
-
-          <div className="p-6">
-            <h3 className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-4">Recommended Actions</h3>
-            <div className="space-y-3">
-              {data.recommendations.map((rec: any) => (
-                <div key={rec.id} className="bg-ibm-dark border-l-2 border-bob-orange p-3">
-                   <div className="flex items-start">
-                     <CheckCircle2 className="w-4 h-4 text-bob-orange mr-2 shrink-0 mt-0.5" />
-                     <div>
-                       <p className="text-sm font-semibold text-white">{rec.action}</p>
-                       <p className="text-xs text-gray-500 mt-1">{rec.rationale}</p>
-                     </div>
-                   </div>
+          {/* Scrollable Tab Content */}
+          <div className="flex-1 overflow-y-auto">
+            {sidebarTab === 'overview' && (
+              <div className="p-6 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-bob-orange/10 via-[#121212] to-[#121212] min-h-full">
+                <h3 className="text-xl font-black tracking-wide text-white mb-3">{data.fraud_pattern.name}</h3>
+                <p className="text-sm text-gray-300 leading-relaxed bg-[#1a1a1a] p-4 rounded-lg border border-gray-800/50 shadow-inner">
+                  {data.fraud_pattern.description}
+                </p>
+                <div className="mt-6 inline-flex items-center space-x-2 bg-ibm-blue/10 border border-ibm-blue/30 text-ibm-blue px-3 py-1.5 rounded-md text-xs font-bold">
+                   <Activity className="w-4 h-4" />
+                   <span>Confidence Score: {(data.fraud_pattern.confidence * 100).toFixed(0)}%</span>
                 </div>
-              ))}
-            </div>
+              </div>
+            )}
+
+            {sidebarTab === 'findings' && (
+              <div className="p-6">
+                <div className="space-y-4">
+                  {data.findings.length === 0 ? (
+                    <div className="text-center py-10 text-gray-500 text-sm">No findings detected.</div>
+                  ) : data.findings.map((finding: any) => (
+                    <div key={finding.id} className="bg-[#181818] border border-gray-700/80 rounded-xl p-4 shadow-sm hover:border-gray-500 transition-colors">
+                       <div className="flex items-start space-x-3 mb-2">
+                         {finding.severity === 'CRITICAL' ? (
+                           <AlertTriangle className="w-5 h-5 text-red-500 shrink-0" />
+                         ) : (
+                           <AlertTriangle className="w-5 h-5 text-yellow-500 shrink-0" />
+                         )}
+                         <span className="text-sm font-bold text-gray-100 leading-tight">{finding.title}</span>
+                       </div>
+                       <p className="text-sm text-gray-400 pl-8 mb-3 leading-relaxed">{finding.description}</p>
+                       <div className="pl-8 flex flex-wrap gap-2">
+                         {finding.evidence_ids?.map((evId: string) => (
+                           <button 
+                             key={evId}
+                             onClick={() => setSelectedEvidenceId(evId)}
+                             className="inline-flex items-center space-x-1.5 bg-gray-800/80 hover:bg-gray-700 text-gray-300 px-2 py-1 rounded text-[10px] font-mono transition-colors border border-gray-700"
+                           >
+                             <Database className="w-3 h-3 text-ibm-blue" />
+                             <span>{evId}</span>
+                           </button>
+                         ))}
+                       </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {sidebarTab === 'hierarchy' && (
+              <div className="p-2">
+                <HierarchyPanel nodes={data.hierarchy?.nodes || []} entities={data.entities || []} />
+              </div>
+            )}
+
+            {sidebarTab === 'actions' && (
+              <div className="p-6">
+                <div className="space-y-4">
+                  {data.recommendations.length === 0 ? (
+                    <div className="text-center py-10 text-gray-500 text-sm">No recommended actions.</div>
+                  ) : data.recommendations.map((rec: any) => (
+                    <div key={rec.id} className="bg-[#1a1a1a] border-l-4 border-bob-orange rounded-r-xl p-4 shadow-sm">
+                       <div className="flex items-start">
+                         <CheckCircle2 className="w-5 h-5 text-bob-orange mr-3 shrink-0 mt-0.5" />
+                         <div>
+                           <p className="text-sm font-bold text-gray-100">{rec.action}</p>
+                           <p className="text-sm text-gray-400 mt-2 leading-relaxed bg-[#141414] p-3 rounded border border-gray-800">{rec.rationale}</p>
+                         </div>
+                       </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
           </div>
 
         </div>
