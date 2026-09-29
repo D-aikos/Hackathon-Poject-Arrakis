@@ -119,7 +119,6 @@ class LiveBobAgent(BobAgentPort):
                 content = content[:-3]
                 
             content = content.strip()
-            print(f"DEBUG BOB OUTPUT CONTENT: {content}")
             return BobAnalysis.model_validate_json(content)
             
         finally:
