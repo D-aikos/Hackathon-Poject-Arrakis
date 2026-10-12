@@ -45,7 +45,7 @@ export const handlers = [
     return HttpResponse.json({
       case_id: 'CASE-10293',
       generated_at: new Date().toISOString(),
-      markdown: `# Investigative Case Brief\n\n## Executive Summary\nBob AI has analyzed 450 records and found a severe SIM Swap pattern.\n\n## Hierarchy\n- **Suspected Coordinator:** PER-001\n- **Mule:** PER-002\n\n## Recommendations\n1. Freeze Account ACC-101 immediately.\n2. Subpoena IP logs from 203.0.113.45.`,
+      markdown: `# Investigative Case Brief\n\n## Executive Summary\nGemini AI has analyzed 450 records and found a severe SIM Swap pattern.\n\n## Hierarchy\n- **Suspected Coordinator:** PER-001\n- **Mule:** PER-002\n\n## Recommendations\n1. Freeze Account ACC-101 immediately.\n2. Subpoena IP logs from 203.0.113.45.`,
       sections: []
     });
   }),

@@ -1,7 +1,7 @@
-# Bob AI Innovation Hackathon Submission Template — Complete Guide
+# Gemini AI Innovation Hackathon Submission Template — Complete Guide
 
 This guide explains how to use the
-[bob-ai-hackathon-submission-template](https://github.com/drijesh-ppatel/bob-ai-hackathon-submission-template)
+[gemini-ai-hackathon-submission-template](https://github.com/drijesh-ppatel/gemini-ai-hackathon-submission-template)
 to structure and submit your hackathon entry.
 
 ---
@@ -42,23 +42,23 @@ The template gives every team a consistent, well-structured repository so that:
 
 ### Step 1 — Create your repo from the template
 
-1. Go to **[github.com/drijesh-ppatel/bob-ai-hackathon-submission-template](https://github.com/drijesh-ppatel/bob-ai-hackathon-submission-template)**
+1. Go to **[github.com/drijesh-ppatel/gemini-ai-hackathon-submission-template](https://github.com/drijesh-ppatel/gemini-ai-hackathon-submission-template)**
 2. Click the green **"Use this template"** button → **"Create a new repository"**
 
    > ⚠️ Use **"Use this template"**, not "Fork". A fork shows as derived from the
    > template in GitHub's UI and carries unnecessary history. The template button
    > gives you a clean, independent repo.
 
-3. Name your repo: **`bob-ai-hackathon-[your-team-name]`**
-   (e.g., `bob-ai-hackathon-orion-squad`, `bob-ai-hackathon-team-phoenix`)
+3. Name your repo: **`gemini-ai-hackathon-[your-team-name]`**
+   (e.g., `gemini-ai-hackathon-orion-squad`, `gemini-ai-hackathon-team-phoenix`)
 4. Set visibility to **Public** — judges need to access it
 5. Click **"Create repository"**
 
 ### Step 2 — Clone your new repo locally
 
 ```bash
-git clone https://github.com/[your-github-username]/bob-ai-hackathon-[your-team-name].git
-cd bob-ai-hackathon-[your-team-name]
+git clone https://github.com/[your-github-username]/gemini-ai-hackathon-[your-team-name].git
+cd gemini-ai-hackathon-[your-team-name]
 ```
 
 ### Step 3 — Fill in your content (see section 4 below)
@@ -80,7 +80,7 @@ Then go to your repo → **Actions** tab → confirm **✅ Validate Submission**
 ## 3. Repository Structure
 
 ```
-bob-ai-hackathon-[your-team-name]/
+gemini-ai-hackathon-[your-team-name]/
 │
 ├── submission.yaml          ← Structured metadata — READ BY EVALUATORS FIRST
 ├── README.md                ← Project overview — human-readable entry point
@@ -126,8 +126,8 @@ team:
     name: "Alice Chen"
     email: "alice.chen@ibm.com"
   members:
-    - name: "Bob Singh"
-      email: "bob.singh@ibm.com"
+    - name: "Gemini Singh"
+      email: "gemini.singh@ibm.com"
     - name: "Carol Yu"
       email: "carol.yu@ibm.com"
 
@@ -144,7 +144,7 @@ submission:
   key_features:
     - "Unified log ingestion from Instana, PagerDuty, and GitHub Actions"
     - "Root cause classification using watsonx.ai Granite 3.0"
-    - "Natural language incident summaries via IBM Bob integration"
+    - "Natural language incident summaries via Google Gemini integration"
     - "One-click runbook execution"
 ```
 
@@ -206,7 +206,7 @@ Include:
 Example diagram (replace with your own):
 ```mermaid
 graph TD
-    A[User] -->|Chat prompt| B[IBM Bob CLI]
+    A[User] -->|Chat prompt| B[Google Gemini CLI]
     B -->|MCP call| C[Your MCP Server]
     C -->|API| D[watsonx.ai]
     C -->|Query| E[PostgreSQL]
@@ -285,7 +285,7 @@ Your deck should cover (in order):
 1. Problem — who, what, why it hurts
 2. Solution — what you built and how it works
 3. Demo / architecture — key technical highlights
-4. IBM technology integration — where and how Bob/watsonx is used
+4. IBM technology integration — where and how Gemini/watsonx is used
 5. Impact — what this could become beyond the hackathon
 
 ---
@@ -349,13 +349,13 @@ Entries are scored on 6 criteria totalling **100 points**:
 | 2 | Innovation & Differentiation | 25 | Does it solve the problem in a non-obvious way? Anchored in the code |
 | 3 | Problem Depth & Vision | 15 | Does the team deeply understand the problem, not just the spec? |
 | 4 | Working Demo & Functionality | 15 | Does it actually run? Can a judge reproduce it? |
-| 5 | IBM Bob Integration | 10 | Is IBM Bob load-bearing in the solution, not just name-dropped? |
+| 5 | Google Gemini Integration | 10 | Is Google Gemini load-bearing in the solution, not just name-dropped? |
 | 6 | Documentation & Reproducibility | 10 | Can someone else understand, run, and build on this? |
 
 **What this means for you:**
 - Evaluators **read your source code** — a polished README with empty `src/` will score low
 - A working demo matters — partial functionality that runs scores better than complete scaffolding that doesn't
-- IBM Bob must be genuinely integrated, not just mentioned in docs
+- Google Gemini must be genuinely integrated, not just mentioned in docs
 - Honest `known_limitations` are respected — overclaiming hurts your score when the code doesn't match
 
 ---

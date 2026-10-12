@@ -5,8 +5,8 @@ from .config import settings
 
 class RedactingFilter(logging.Filter):
     def filter(self, record):
-        if isinstance(record.msg, str) and settings.BOB_API_KEY:
-            record.msg = record.msg.replace(settings.BOB_API_KEY, "***REDACTED***")
+        if isinstance(record.msg, str) and settings.GEMINI_API_KEY:
+            record.msg = record.msg.replace(settings.GEMINI_API_KEY, "***REDACTED***")
         return True
 
 def setup_logging():

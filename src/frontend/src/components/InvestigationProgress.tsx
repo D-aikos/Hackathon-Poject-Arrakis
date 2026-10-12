@@ -8,7 +8,7 @@ interface InvestigationProgressProps {
 
 export function InvestigationProgress({ progress, status }: InvestigationProgressProps) {
   const [messages, setMessages] = useState<string[]>([
-    "Initializing Bob AI Core...",
+    "Initializing Gemini AI Core...",
     "Ingesting structured CSV evidence..."
   ]);
 
@@ -33,12 +33,12 @@ export function InvestigationProgress({ progress, status }: InvestigationProgres
              <Bot className="w-10 h-10 text-ibm-blue animate-pulse" />
            </div>
            <div 
-             className="absolute inset-0 rounded-full border-4 border-bob-orange border-t-transparent animate-spin" 
+             className="absolute inset-0 rounded-full border-4 border-gemini-orange border-t-transparent animate-spin" 
            />
         </div>
 
         <h2 className="text-2xl font-light tracking-tight mb-2">
-           Bob AI Agent is <span className="font-semibold text-bob-orange">{status}</span>
+           Gemini AI Agent is <span className="font-semibold text-gemini-orange">{status}</span>
         </h2>
         <p className="text-gray-400 text-sm mb-8">
            Please wait while the investigation graph is constructed. This may take a few seconds.

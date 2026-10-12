@@ -146,7 +146,7 @@ class InvestigationService:
                 JobStep(key="EVIDENCE_NORMALIZED", label="Evidence normalized", state=StepState.PENDING),
                 JobStep(key="GRAPH_BUILT", label="Relationship graph constructed", state=StepState.PENDING),
                 JobStep(key="CROSS_SOURCE_ANALYSIS", label="Cross-source analysis", state=StepState.PENDING),
-                JobStep(key="BOB_INVESTIGATION", label="IBM Bob investigation", state=StepState.PENDING),
+                JobStep(key="BOB_INVESTIGATION", label="Google Gemini investigation", state=StepState.PENDING),
                 JobStep(key="FINDINGS_GENERATED", label="Findings generated", state=StepState.PENDING),
                 JobStep(key="BRIEF_GENERATED", label="Case brief generated", state=StepState.PENDING)
             ]
@@ -157,7 +157,7 @@ class InvestigationService:
 
     async def _run_with_timeout(self, case_id: str):
         try:
-            await asyncio.wait_for(self._run(case_id), timeout=settings.BOB_TIMEOUT_SECONDS)
+            await asyncio.wait_for(self._run(case_id), timeout=settings.GEMINI_TIMEOUT_SECONDS)
         except asyncio.TimeoutError:
             job_state = self.repo.get_case(case_id).job_state
             job_state.error = "Investigation timed out"

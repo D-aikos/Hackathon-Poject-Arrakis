@@ -87,7 +87,7 @@ export function CaseIntake() {
         {/* Header */}
         <div className="w-full flex items-center justify-between mb-10 pb-6 border-b border-gray-800/60">
           <div className="flex items-center space-x-3">
-             <ShieldAlert className="w-8 h-8 text-bob-orange" />
+             <ShieldAlert className="w-8 h-8 text-gemini-orange" />
              <div className="flex flex-col justify-center">
                 <span className="text-3xl font-black tracking-[0.15em] text-transparent bg-clip-text bg-gradient-to-r from-white to-gray-400 leading-none">ARRAKIS</span>
                 <span className="text-[10px] text-ibm-blue font-bold tracking-[0.2em] uppercase mt-1">Intelligence Platform</span>
@@ -97,18 +97,18 @@ export function CaseIntake() {
           <div className="flex items-center space-x-4">
              <div className="flex items-center space-x-2 text-xs font-semibold tracking-wider text-gray-400 uppercase bg-[#1a1a1a] border border-gray-800 px-3 py-1.5 rounded-md">
                 <span className="w-1.5 h-1.5 rounded-full bg-green-500 animate-pulse" />
-                <span>IBM Bob Active</span>
+                <span>Google Gemini Active</span>
              </div>
              
              <div className="h-6 w-px bg-gray-800"></div>
              
              {/* Sleek Partnership Badge */}
              <div className="flex items-center space-x-3 text-sm font-bold tracking-tight">
-                <span className="text-ibm-blue">IBM</span>
+                <span className="text-ibm-blue">Google</span>
                 <span className="text-gray-600 font-light">x</span>
-                <span className="text-bob-orange flex items-center">
-                  <div className="w-5 h-5 bg-bob-orange text-white flex items-center justify-center rounded-sm mr-1.5 text-xs">B</div>
-                  BOB
+                <span className="text-gemini-orange flex items-center">
+                  <div className="w-5 h-5 bg-gemini-orange text-white flex items-center justify-center rounded-sm mr-1.5 text-xs">B</div>
+                  GEMINI
                 </span>
              </div>
           </div>
@@ -299,7 +299,7 @@ export function CaseIntake() {
                   className={`relative overflow-hidden w-full flex items-center justify-center px-6 py-3.5 rounded-lg transition-all duration-300 font-semibold text-sm ${
                     !caseName || !investigatorName || files.length === 0
                       ? 'bg-[#1e1e1e] text-gray-500 cursor-not-allowed border border-gray-700'
-                      : 'bg-bob-orange hover:bg-bob-orange-hover text-white shadow-[0_0_15px_rgba(242,102,34,0.3)] hover:shadow-[0_0_25px_rgba(242,102,34,0.5)] border border-transparent'
+                      : 'bg-gemini-orange hover:bg-gemini-orange-hover text-white shadow-[0_0_15px_rgba(242,102,34,0.3)] hover:shadow-[0_0_25px_rgba(242,102,34,0.5)] border border-transparent'
                   }`}
                 >
                   <span className={`flex items-center space-x-2 ${isStarting ? 'opacity-0' : 'opacity-100'}`}>
@@ -308,7 +308,7 @@ export function CaseIntake() {
                   </span>
 
                   {isStarting && (
-                    <div className="absolute inset-0 flex items-center justify-center bg-bob-orange-hover">
+                    <div className="absolute inset-0 flex items-center justify-center bg-gemini-orange-hover">
                       <Activity className="w-4 h-4 animate-pulse mr-2" />
                       <span className="animate-pulse">Processing Data...</span>
                     </div>

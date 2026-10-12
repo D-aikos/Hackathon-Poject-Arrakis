@@ -4,7 +4,7 @@ import os
 from pathlib import Path
 from typing import Dict, Any
 
-from src.backend.app.schemas.bob import BobAnalysis
+from src.backend.app.schemas.gemini import GeminiAnalysis
 
 class PromptManager:
     def __init__(self, prompts_dir: str = None):
@@ -16,7 +16,7 @@ class PromptManager:
         self.system_path = self.prompts_dir / "investigator_system.md"
         self.task_path = self.prompts_dir / "investigator_task.md"
         
-        self.schema = BobAnalysis.model_json_schema()
+        self.schema = GeminiAnalysis.model_json_schema()
 
     def get_prompt_version(self) -> str:
         sys_content = self.system_path.read_text(encoding="utf-8") if self.system_path.exists() else ""

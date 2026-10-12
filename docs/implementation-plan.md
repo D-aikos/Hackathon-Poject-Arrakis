@@ -11,14 +11,14 @@ Expands `implementation_plan.txt` v1.0 into buildable work packages. Version 2.0
 1. Non-negotiables
 2. Decisions, assumptions, and gaps found in the source plan
 3. Architecture
-4. Shared contracts (schemas, IDs, Bob output, API)
+4. Shared contracts (schemas, IDs, Gemini output, API)
 5. Repository layout and ownership
 6. Execution timeline, dependencies, integration checkpoints
 7. Developer 1 — Backend / Platform
-8. Developer 2 — Evidence / Graph / IBM Bob
+8. Developer 2 — Evidence / Graph / Google Gemini
 9. Developer 3 — Frontend / Investigation UX
 10. Developer 4 — Integration / Docs / Demo / Reporting
-11. Cross-cutting: Bob prompts, validation rules, security, config, logging, performance
+11. Cross-cutting: Gemini prompts, validation rules, security, config, logging, performance
 12. Testing strategy
 13. Demo and submission plan
 14. Antigravity prompt library
@@ -59,21 +59,21 @@ Expands `implementation_plan.txt` v1.0 into buildable work packages. Version 2.0
 | N1 | Preserve the official template: `submission.yaml`, `README.md`, `src/`, `docs/`, `demo/`, `presentation/`, `CONTRIBUTING.md`, `.gitignore`, `.github/workflows/validate.yml`. Never modify `validate.yml`. | §0 |
 | N2 | All application code lives under `src/`. | §0 |
 | N3 | Every AI-generated finding, inferred relationship, hierarchy node, timeline event, and recommendation carries `evidence_ids` that resolve to real ingested records. | §4 |
-| N4 | IBM Bob must be genuinely load-bearing: it performs cross-source correlation, pattern classification, hierarchy reconstruction, and case synthesis. It is invoked in the real investigation flow. | §1, §6 |
-| N5 | Bob may not invent entities or evidence. The server validates and rejects anything that does not resolve. | §6 |
-| N6 | Synthetic data only. No real personal information. No secrets in Git. No Bob credentials in the frontend. | §13 |
+| N4 | Google Gemini must be genuinely load-bearing: it performs cross-source correlation, pattern classification, hierarchy reconstruction, and case synthesis. It is invoked in the real investigation flow. | §1, §6 |
+| N5 | Gemini may not invent entities or evidence. The server validates and rejects anything that does not resolve. | §6 |
+| N6 | Synthetic data only. No real personal information. No secrets in Git. No Gemini credentials in the frontend. | §13 |
 | N7 | The demo is deterministic and reproducible from a clean terminal. | §1 |
 | N8 | Wording is decision-support: "suspected", "likely", "evidence indicates", "requires investigation". Never "guilty" or definitive criminal determinations. Never call the output an official FIR. | §13, Phase 11 |
-| N9 | The demo video must show the real application producing real output with live Bob calls. | Phase 13 |
+| N9 | The demo video must show the real application producing real output with live Gemini calls. | Phase 13 |
 | N10 | No claims of integrations that are not implemented (SIEM, telecom, banking, MCP, graph DB). | §17 |
 
-**Judging weights (drives priority):** Technical quality 25 · Innovation 25 · Problem depth 15 · Working demo 15 · IBM Bob integration 10 · Documentation 10.
+**Judging weights (drives priority):** Technical quality 25 · Innovation 25 · Problem depth 15 · Working demo 15 · Google Gemini integration 10 · Documentation 10.
 
 **Primary vertical slice (build this first, end to end, before polishing anything):**
 
 ```
 CSVs → schema detection → parsing → normalization → deterministic graph
-     → IBM Bob agent → validated InvestigationResult
+     → Google Gemini agent → validated InvestigationResult
      → findings + graph + timeline + case brief
 ```
 
@@ -90,14 +90,14 @@ CSVs → schema detection → parsing → normalization → deterministic graph
 | D-01 | Frontend: **Vite + React + TypeScript + Tailwind + Cytoscape.js + TanStack Query**. [Dev 3] | Source allows React or Next.js. No SSR need, so Vite is faster to reproduce. Dev 3 may pick Next.js at kickoff; nothing else depends on it. Decide before WP-D3-01. |
 | D-02 | Storage: in-memory repository behind a `CaseRepository` protocol; raw uploads written to `src/backend/.data/` (gitignored). SQLite is P2. [Dev 1] | Restart loses state, so provide a seed endpoint/script (WP-D1-11, WP-D4-05). |
 | D-03 | Investigation runs as a FastAPI background task with in-memory job state; single worker process. [Dev 1] | Source requires pollable status. No queue infrastructure. |
-| D-04 | `InvestigationAgent.investigate(package) -> InvestigationResult` (as in source). Internally the agent calls Bob for a `BobAnalysis` (a subset schema), validates it, then assembles the `InvestigationResult` from graph entities + direct relationships + validated Bob output. [Dev 2] | Honors the source interface. Bob cannot create entities, which makes N5 enforceable. |
+| D-04 | `InvestigationAgent.investigate(package) -> InvestigationResult` (as in source). Internally the agent calls Gemini for a `BobAnalysis` (a subset schema), validates it, then assembles the `InvestigationResult` from graph entities + direct relationships + validated Gemini output. [Dev 2] | Honors the source interface. Gemini cannot create entities, which makes N5 enforceable. |
 | D-05 | IDs are deterministic (§4.3). Same input files → identical evidence, entity, and relationship IDs. [Dev 2] | Required for reproducible demo and golden tests. |
 | D-06 | Timestamps stored as UTC ISO-8601. Naive input timestamps are treated as UTC. The UI labels all times "UTC". [Dev 1/2/3] | Avoids timezone ambiguity in synthetic data. |
-| D-07 | Bob client modes: `mock` (tests, offline dev), `live` (real Bob), `replay` (plays back a saved real Bob response; must be disclosed when used). [Dev 2] | Tests never need a live connection. The demo video uses `live`. |
+| D-07 | Gemini client modes: `mock` (tests, offline dev), `live` (real Gemini), `replay` (plays back a saved real Gemini response; must be disclosed when used). [Dev 2] | Tests never need a live connection. The demo video uses `live`. |
 | D-08 | Case brief is generated deterministically from `InvestigationResult` (Markdown first; PDF via ReportLab is P2). [Dev 4] | Case brief content must not be free-form prose from a second LLM call. |
 | D-09 | Developer tooling (`Makefile`) lives at `src/Makefile`, not at repo top level. [Dev 4] | Avoids adding top-level files to the official structure. |
-| D-10 | Demo dataset target ≈ 650 total rows (Appendix B), not the illustrative counts in the source UX mock. [Dev 4 + Dev 2] | Keeps the Bob prompt within a practical token budget while still containing noise and decoys. |
-| D-11 | **Ownership rebalance (recommended, adopted here):** Developer 4 implements `src/demo-data/` and `src/scripts/` (generator, ground truth, evaluator, seed) from Developer 2's scenario specification (Appendix B). Developer 2 keeps spec authority and reviews. [Dev 2, Dev 4] | Source gives Dev 2 ingestion + graph + Bob + demo data + prompts, which is the heaviest load, while Dev 4 is lightest early. To revert, swap the owners in §5. |
+| D-10 | Demo dataset target ≈ 650 total rows (Appendix B), not the illustrative counts in the source UX mock. [Dev 4 + Dev 2] | Keeps the Gemini prompt within a practical token budget while still containing noise and decoys. |
+| D-11 | **Ownership rebalance (recommended, adopted here):** Developer 4 implements `src/demo-data/` and `src/scripts/` (generator, ground truth, evaluator, seed) from Developer 2's scenario specification (Appendix B). Developer 2 keeps spec authority and reviews. [Dev 2, Dev 4] | Source gives Dev 2 ingestion + graph + Gemini + demo data + prompts, which is the heaviest load, while Dev 4 is lightest early. To revert, swap the owners in §5. |
 | D-12 | `src/.env.example` (not top-level) holds all config keys. [Dev 1] | Matches source Phase 1. |
 
 ### 2.2 Gaps and inconsistencies found in the source plan (and how this plan resolves them)
@@ -107,14 +107,14 @@ CSVs → schema detection → parsing → normalization → deterministic graph
 | G-01 | Source says the frontend polls investigation status, but no status endpoint exists. | Added `GET /api/cases/{id}/status` (§4.5). |
 | G-02 | Source §11 uses `calls.csv`; §2/§5 use `call_logs.csv`. | Canonical name is `call_logs.csv`. |
 | G-03 | `persons.csv` and `ip_logs.csv` have no example columns. | Defined in Appendix A. |
-| G-04 | The IBM Bob transport (endpoint, auth, request format) is not specified. | `BobClient` adapter isolates it. A day-zero spike (WP-D2-01) confirms the real mechanism from the hackathon materials. **Do not invent an API shape**; only `bob/client.py` changes once known. |
+| G-04 | The Google Gemini transport (endpoint, auth, request format) is not specified. | `BobClient` adapter isolates it. A day-zero spike (WP-D2-01) confirms the real mechanism from the hackathon materials. **Do not invent an API shape**; only `gemini/client.py` changes once known. |
 | G-05 | `services/report_service.py` sits in Dev 1's tree, but Phase 11 assigns the case brief to Dev 4. | Dev 4 owns `services/report_service.py` and a new `app/reporting/` package; Dev 1 owns only the thin route. |
 | G-06 | The UX requires "View evidence" but no endpoint returns a single evidence record. | Added `GET /api/cases/{id}/evidence/{evidence_id}` (§4.5). |
-| G-07 | The frontend would be blocked until the backend and Bob work. | Contract-first: OpenAPI export + golden fixture + MSW mock layer (§4.7, WP-D1-04, WP-D3-02). |
+| G-07 | The frontend would be blocked until the backend and Gemini work. | Contract-first: OpenAPI export + golden fixture + MSW mock layer (§4.7, WP-D1-04, WP-D3-02). |
 | G-08 | Phase 10 "Explain this connection" has no API. | Added `GET /api/cases/{id}/relationships/{relationship_id}/explain` (§4.5). |
 | G-09 | Source JSON examples use typographic quotes, which are not valid JSON. | Examples in §4.5 are valid JSON. |
 | G-10 | Source tree shows `.env.example` ambiguously placed. | Use `src/.env.example` (source Phase 1 text). |
-| G-11 | Source does not define graceful behavior when Bob output is invalid or partial. | Validation and repair policy in §11.2. |
+| G-11 | Source does not define graceful behavior when Gemini output is invalid or partial. | Validation and repair policy in §11.2. |
 | G-12 | Source does not define how noisy real-world CSVs (encoding, delimiters, bad rows) are handled. | Parser rules in WP-D2-02/03. |
 
 ---
@@ -128,7 +128,7 @@ CSVs → schema detection → parsing → normalization → deterministic graph
 │  React + TS (Vite)                                                │
 │  Intake → Progress → Dashboard (Graph | Panels | Timeline) → Brief│
 └───────────────▲───────────────────────────────────────────────────┘
-                │ HTTPS/JSON only (no Bob credentials in the browser)
+                │ HTTPS/JSON only (no Gemini credentials in the browser)
 ┌───────────────┴───────────────────────────────────────────────────┐
 │ FastAPI                                                           │
 │  api/routes ──► services ──► storage (CaseRepository protocol)    │
@@ -139,7 +139,7 @@ CSVs → schema detection → parsing → normalization → deterministic graph
 │    2 graph      ─► Entities + direct Relationships + evidence idx │
 │    3 signals    ─► deterministic candidate signals (P1)           │
 │    4 package    ─► EvidencePackage (compacted, token-budgeted)    │
-│    5 bob agent  ─► BobClient(mock|live|replay) ─► BobAnalysis     │
+│    5 gemini agent  ─► BobClient(mock|live|replay) ─► BobAnalysis     │
 │    6 validator  ─► referential integrity, language guard, repair  │
 │    7 assemble   ─► InvestigationResult                            │
 │    8 reporting  ─► CaseBrief (Markdown / PDF)                     │
@@ -151,7 +151,7 @@ CSVs → schema detection → parsing → normalization → deterministic graph
 | Layer | Responsibility | Trust level |
 |-------|----------------|-------------|
 | Ingestion + graph + signals | **Facts.** What the CSVs literally say. Deterministic and testable. | Ground truth for "observed". |
-| IBM Bob | **Reasoning.** Correlation across sources, pattern classification, hierarchy, narrative, recommendations. | Untrusted until validated. |
+| Google Gemini | **Reasoning.** Correlation across sources, pattern classification, hierarchy, narrative, recommendations. | Untrusted until validated. |
 | Validator | **Guardrail.** Rejects anything not traceable to evidence. | Deterministic gate. |
 | Reporting | **Presentation.** Deterministic rendering of the validated result. | Derived only. |
 
@@ -203,9 +203,9 @@ class RelationshipType(StrEnum):
     TRANSFERRED_TO="TRANSFERRED_TO"; CALLED="CALLED"; HAS_NUMBER="HAS_NUMBER"
     REGISTERED_TO="REGISTERED_TO"; ASSOCIATED_WITH="ASSOCIATED_WITH"
     ACCESSED="ACCESSED"; USED_IP="USED_IP"; HAS_UPI="HAS_UPI"; OBSERVED_AT="OBSERVED_AT"
-    # may be observed (persons.csv) or inferred (Bob)
+    # may be observed (persons.csv) or inferred (Gemini)
     OWNS="OWNS"
-    # inferred only (Bob)
+    # inferred only (Gemini)
     DIRECTS="DIRECTS"; OPERATES="OPERATES"
     SHARES_INFRASTRUCTURE_WITH="SHARES_INFRASTRUCTURE_WITH"
     FUNDS_FLOW_TO="FUNDS_FLOW_TO"; TARGETED="TARGETED"
@@ -327,7 +327,7 @@ class Signal(BaseModel):                    # deterministic candidate signal (P1
 
 class InvestigationMeta(BaseModel):
     schema_version: str
-    agent: str                              # "bob-live" | "bob-mock" | "bob-replay" | "deterministic-fallback"
+    agent: str                              # "gemini-live" | "gemini-mock" | "gemini-replay" | "deterministic-fallback"
     prompt_version: str
     generated_at: datetime
     degraded: bool = False
@@ -356,7 +356,7 @@ class InvestigationResult(BaseModel):
 - `HierarchyNode` list: no cycles; every `parent_entity_id` exists in the same list or is null.
 - `InvestigationResult`: every `evidence_ids` value resolves against the case's records; every `entity_ids` and relationship endpoint resolves against `entities`. (Implemented as `validate_referential_integrity(result, records)` in `schemas/` and called by tests and the orchestrator.)
 
-**Evidence package sent to Bob:**
+**Evidence package sent to Gemini:**
 
 ```python
 class FileSummary(BaseModel):
@@ -377,7 +377,7 @@ class EvidencePackage(BaseModel):
     stats: dict[str, int]                   # counts, dropped_for_budget, etc.
 ```
 
-**Bob output schema (`BobAnalysis`):**
+**Gemini output schema (`BobAnalysis`):**
 
 ```python
 class BobInferredRelationship(BaseModel):
@@ -412,7 +412,7 @@ class BobAnalysis(BaseModel):
     limitations: list[str] = []
 ```
 
-Bob **does not** assign IDs. The server assigns `F-001…`, `R-001…`, `T-001…`, and inferred `REL-…` IDs deterministically after validation. `investigation_schema.json` is generated from `BobAnalysis.model_json_schema()`.
+Gemini **does not** assign IDs. The server assigns `F-001…`, `R-001…`, `T-001…`, and inferred `REL-…` IDs deterministically after validation. `investigation_schema.json` is generated from `BobAnalysis.model_json_schema()`.
 
 ### 4.3 Identifier and normalization rules
 
@@ -499,7 +499,7 @@ CORS: allow `http://localhost:5173` and `http://localhost:3000` (configurable).
     {"key":"EVIDENCE_NORMALIZED","label":"Evidence normalized","state":"DONE"},
     {"key":"GRAPH_BUILT","label":"Relationship graph constructed","state":"DONE"},
     {"key":"CROSS_SOURCE_ANALYSIS","label":"Cross-source analysis","state":"DONE"},
-    {"key":"BOB_INVESTIGATION","label":"IBM Bob investigation","state":"RUNNING"},
+    {"key":"BOB_INVESTIGATION","label":"Google Gemini investigation","state":"RUNNING"},
     {"key":"FINDINGS_GENERATED","label":"Findings generated","state":"PENDING"},
     {"key":"BRIEF_GENERATED","label":"Case brief generated","state":"PENDING"}
   ],
@@ -535,8 +535,8 @@ CORS: allow `http://localhost:5173` and `http://localhost:3000` (configurable).
 3. **OpenAPI is the API source of truth:** `python src/scripts/export_openapi.py` writes `src/backend/openapi.json` (committed). The frontend generates types from it with `openapi-typescript`.
 4. **Golden fixtures:** `src/backend/tests/fixtures/`
    - `investigation_result_mini.json` — hand-written, shape-complete (≈10 entities), delivered at IC-1 so the frontend can start on day one.
-   - `investigation_result_jamtara.json` — generated by the real pipeline with mock Bob after IC-3; replaces the mini fixture for frontend and report tests.
-   - `bob_analysis_jamtara.json` — the canned Bob response used by `MockBobClient`.
+   - `investigation_result_jamtara.json` — generated by the real pipeline with mock Gemini after IC-3; replaces the mini fixture for frontend and report tests.
+   - `bob_analysis_jamtara.json` — the canned Gemini response used by `MockBobClient`.
 5. **Ports (interfaces between developers)** live in `app/services/ports.py` (Dev 1 defines, Dev 2/4 implement):
 
 ```python
@@ -563,7 +563,7 @@ Until Dev 2/4 deliver, Dev 1 wires **stubs** (`StubIngestion` returns `UNKNOWN`;
 ## 5. Repository layout and ownership
 
 ```
-bob-ai-hackathon-[team-name]/
+gemini-ai-hackathon-[team-name]/
 ├── submission.yaml                       [D4]
 ├── README.md                             [D4]
 ├── CONTRIBUTING.md  .gitignore           [template — do not delete]
@@ -582,7 +582,7 @@ bob-ai-hackathon-[team-name]/
     │   │   ├── main.py                                        [D1]
     │   │   ├── api/routes/ cases.py evidence.py investigations.py reports.py  [D1]
     │   │   ├── core/ config.py logging.py errors.py           [D1]
-    │   │   ├── schemas/ common.py case.py evidence.py graph.py investigation.py bob.py  [D1]
+    │   │   ├── schemas/ common.py case.py evidence.py graph.py investigation.py gemini.py  [D1]
     │   │   ├── models/ case.py evidence.py graph.py           [D1]  (internal persistence types)
     │   │   ├── storage/ repository.py memory.py               [D1]
     │   │   ├── services/
@@ -590,7 +590,7 @@ bob-ai-hackathon-[team-name]/
     │   │   │   └── report_service.py                          [D4]  (exception, see G-05)
     │   │   ├── ingestion/ csv_parser.py schema_detector.py aliases.py normalizer.py evidence_types.py  [D2]
     │   │   ├── graph/ entities.py relationships.py builder.py evidence_index.py signals.py explain.py  [D2]
-    │   │   ├── bob/ agent.py client.py prompts.py package.py parser.py validator.py language_guard.py fallback.py  [D2]
+    │   │   ├── gemini/ agent.py client.py prompts.py package.py parser.py validator.py language_guard.py fallback.py  [D2]
     │   │   └── reporting/ brief.py markdown.py pdf.py         [D4]
     │   └── tests/
     │       ├── fixtures/                                      [D1 mini · D2 pipeline outputs]
@@ -613,13 +613,13 @@ bob-ai-hackathon-[team-name]/
 | Path | Owner | Others may |
 |---|---|---|
 | `schemas/`, `services/ports.py`, `api/`, `core/`, `storage/`, `main.py` | D1 | Read; propose via PR |
-| `ingestion/`, `graph/`, `bob/`, `prompts/` | D2 | Read; D1 wires calls |
+| `ingestion/`, `graph/`, `gemini/`, `prompts/` | D2 | Read; D1 wires calls |
 | `frontend/` | D3 | Read only |
 | `demo-data/`, `scripts/`, `reporting/`, `services/report_service.py`, `tests/e2e/`, `docs/`, `demo/`, `presentation/`, READMEs, `submission.yaml` | D4 | D2 reviews demo data; D3 reviews report content |
 
 ### 5.2 Branches (from source, unchanged)
 
-`feature/backend-foundation` (D1) · `feature/evidence-bob` (D2) · `feature/frontend` (D3) · `feature/docs-demo` (D4). Never commit to `main` during active development. Rebase on `main` before opening a PR. Small commits with conventional prefixes (`feat:`, `fix:`, `test:`, `docs:`).
+`feature/backend-foundation` (D1) · `feature/evidence-gemini` (D2) · `feature/frontend` (D3) · `feature/docs-demo` (D4). Never commit to `main` during active development. Rebase on `main` before opening a PR. Small commits with conventional prefixes (`feat:`, `fix:`, `test:`, `docs:`).
 
 
 ---
@@ -632,12 +632,12 @@ Hackathon duration is not stated in the source plan, so stages are expressed as 
 
 | Stage | Share | Goal | Lead |
 |---|---|---|---|
-| S0 Kickoff | 5% | Confirm D-01…D-12, inspect repo, Bob transport spike, compliance baseline | D1 (all) |
+| S0 Kickoff | 5% | Confirm D-01…D-12, inspect repo, Gemini transport spike, compliance baseline | D1 (all) |
 | S1 Foundation + contract | 15% | Runnable backend, schemas v0.1, mini fixture, OpenAPI export; others start in parallel on stubs | D1 |
 | S2 Intelligence core | 20% | Ingestion, graph, demo data, ground truth; upload/evidence APIs; frontend intake + mock layer | D2, D4, D1, D3 |
-| S3 Bob + orchestration | 20% | Bob agent (mock then live), validator, orchestration, dashboard on fixture | D2, D1, D3 |
+| S3 Gemini + orchestration | 20% | Gemini agent (mock then live), validator, orchestration, dashboard on fixture | D2, D1, D3 |
 | S4 Explainability + brief | 15% | Explain endpoint + UI, case brief, e2e tests | D2, D3, D4 |
-| S5 Integration hardening | 10% | Live Bob end to end, evaluator scores, UI on real result, bug bash | All |
+| S5 Integration hardening | 10% | Live Gemini end to end, evaluator scores, UI on real result, bug bash | All |
 | S6 Docs + demo | 10% | Docs, screenshots, video, slides, rehearsals | D4 (all) |
 | S7 Freeze + validation | 5% | Clean-machine test, validate workflow green, repo public | All |
 
@@ -646,7 +646,7 @@ Hackathon duration is not stated in the source plan, so stages are expressed as 
 | Developer | Can start immediately on | Blocked by (and the unblocker) |
 |---|---|---|
 | D1 | Repo inspection, FastAPI skeleton | – |
-| D2 | Bob spike; CSV parser/detector (needs only `EvidenceRecord`, delivered first as WP-D1-03a) | WP-D1-03a (small; deliver within S1's first quarter) |
+| D2 | Gemini spike; CSV parser/detector (needs only `EvidenceRecord`, delivered first as WP-D1-03a) | WP-D1-03a (small; deliver within S1's first quarter) |
 | D3 | Frontend scaffold, design system, mock layer | Mini fixture + `openapi.json` (WP-D1-04 at IC-1) |
 | D4 | Compliance baseline, docs skeleton, demo-data generator from Appendix B | Nothing (uses this plan) |
 
@@ -655,15 +655,15 @@ Hackathon duration is not stated in the source plan, so stages are expressed as 
 | ID | When | Definition |
 |---|---|---|
 | IC-1 | End of S1 | Backend runs; `/health` OK; schemas v0.1 merged; mini fixture + `openapi.json` committed; CF-1 declared. |
-| IC-2 | Mid S2/S3 | Upload six demo CSVs through the real API → detected types and counts correct → graph built (no Bob). Frontend intake works against the real API. |
-| IC-3 | End of S3 | Full pipeline with `BOB_MODE=mock` returns a valid `InvestigationResult` for the demo case; CF-2 declared; golden result fixture generated. |
-| IC-4 | Mid S5 | Same flow with `BOB_MODE=live`; UI renders the real result; evaluator passes thresholds (Appendix C). |
+| IC-2 | Mid S2/S3 | Upload six demo CSVs through the real API → detected types and counts correct → graph built (no Gemini). Frontend intake works against the real API. |
+| IC-3 | End of S3 | Full pipeline with `GEMINI_MODE=mock` returns a valid `InvestigationResult` for the demo case; CF-2 declared; golden result fixture generated. |
+| IC-4 | Mid S5 | Same flow with `GEMINI_MODE=live`; UI renders the real result; evaluator passes thresholds (Appendix C). |
 | IC-5 | Start of S7 | Code freeze on `main`; release candidate tagged. |
 | IC-6 | S7 | Clean-machine test passes from the setup guide; `Validate Submission` is green. |
 
 ### 6.4 Merge order (source §7, with checkpoints)
 
-1. D1 repo/backend foundation → 2. D1 schemas (**IC-1**) → 3. D2 ingestion + graph → 4. D4 demo dataset → **IC-2** → 5. D2 Bob agent → **IC-3** → 6. D3 frontend → 7. D4 end-to-end integration → **IC-4** → 8. Final integration into `main` (**IC-5**, **IC-6**).
+1. D1 repo/backend foundation → 2. D1 schemas (**IC-1**) → 3. D2 ingestion + graph → 4. D4 demo dataset → **IC-2** → 5. D2 Gemini agent → **IC-3** → 6. D3 frontend → 7. D4 end-to-end integration → **IC-4** → 8. Final integration into `main` (**IC-5**, **IC-6**).
 
 Daily 10-minute standup (source §21): finished / doing today / blocked. Contract changes are announced immediately.
 
@@ -673,7 +673,7 @@ Daily 10-minute standup (source §21): finished / doing today / blocked. Contrac
 
 **Branch:** `feature/backend-foundation`
 **Owns:** `main.py`, `api/`, `core/`, `schemas/`, `models/`, `services/` (except `report_service.py`), `storage/`, `requirements*.txt`, `.env.example`, `openapi.json`.
-**Does not own:** Bob prompts, frontend UI, slide deck.
+**Does not own:** Gemini prompts, frontend UI, slide deck.
 **Standing duties:** keep the backend runnable at all times; approve contract-affecting PRs (§4.7); review integration seams.
 
 ### WP-D1-01 — Inspect repository (P0, S0)
@@ -688,12 +688,12 @@ Daily 10-minute standup (source §21): finished / doing today / blocked. Contrac
 - **Files:** `src/backend/app/main.py`, `core/config.py`, `core/logging.py`, `core/errors.py`, `requirements.txt`, `requirements-dev.txt`, `pytest.ini`, `ruff.toml`, `src/.env.example`, stub READMEs, empty `src/frontend/`, `src/prompts/`, `src/demo-data/`, `src/scripts/`.
 - **Spec:**
   - `create_app()` factory in `main.py`; router registration; CORS from config; exception handlers producing the §4.5 error envelope.
-  - `Settings` (pydantic-settings): `BOB_MODE` (mock|live|replay, default `mock`), `BOB_API_URL`, `BOB_API_KEY`, `BOB_MODEL`, `BOB_TIMEOUT_SECONDS` (default 90), `BOB_MAX_RETRIES` (default 2), `BOB_MAX_EVIDENCE_RECORDS` (default 800), `MAX_UPLOAD_MB` (default 10), `MAX_ROWS_PER_FILE` (default 50000), `DATA_DIR`, `CORS_ORIGINS`, `LOG_LEVEL`, `DEMO_MODE`.
-  - Logging: structured, with a redaction filter that masks `BOB_API_KEY` and any `Authorization` value.
+  - `Settings` (pydantic-settings): `GEMINI_MODE` (mock|live|replay, default `mock`), `GEMINI_API_URL`, `GEMINI_API_KEY`, `GEMINI_MODEL`, `GEMINI_TIMEOUT_SECONDS` (default 90), `BOB_MAX_RETRIES` (default 2), `BOB_MAX_EVIDENCE_RECORDS` (default 800), `MAX_UPLOAD_MB` (default 10), `MAX_ROWS_PER_FILE` (default 50000), `DATA_DIR`, `CORS_ORIGINS`, `LOG_LEVEL`, `DEMO_MODE`.
+  - Logging: structured, with a redaction filter that masks `GEMINI_API_KEY` and any `Authorization` value.
   - `GET /health` → status, app version, schema version, `bob_mode`.
   - `requirements.txt` with pinned versions: fastapi, uvicorn[standard], pydantic>=2, pydantic-settings, pandas, python-multipart, httpx. Dev: pytest, pytest-asyncio, ruff, mypy (or pyright), respx (HTTP mocking).
   - `.env.example` contains **keys only, no values that look like secrets**.
-- **Acceptance:** `uvicorn app.main:app` starts; `/health` returns 200; `pytest` passes; `ruff` and type check clean. Bob, ingestion, graph, DB, and auth are **not** implemented.
+- **Acceptance:** `uvicorn app.main:app` starts; `/health` returns 200; `pytest` passes; `ruff` and type check clean. Gemini, ingestion, graph, DB, and auth are **not** implemented.
 - **Tests:** `test_health.py`, config-defaults test, secret-redaction test.
 
 ### WP-D1-03a — Core evidence/graph schemas (P0, S1, *blocks Dev 2*)
@@ -703,9 +703,9 @@ Daily 10-minute standup (source §21): finished / doing today / blocked. Contrac
 - **Acceptance:** merged within the first quarter of S1 so Dev 2 can begin. Model round-trips through JSON. Matrix helper `is_valid_endpoint(rel_type, src_type, tgt_type)` exists.
 - **Tests:** valid/invalid objects, confidence bounds (−0.1, 1.1 rejected), empty `evidence_ids` rejected on `Relationship`, `rationale` required for `AI_INFERRED`.
 
-### WP-D1-03b — Investigation schemas + Bob schema (P0, S1) — source Phase 2
+### WP-D1-03b — Investigation schemas + Gemini schema (P0, S1) — source Phase 2
 
-- **Files:** `schemas/case.py`, `schemas/investigation.py`, `schemas/bob.py`; `schemas/integrity.py` with `validate_referential_integrity`.
+- **Files:** `schemas/case.py`, `schemas/investigation.py`, `schemas/gemini.py`; `schemas/integrity.py` with `validate_referential_integrity`.
 - **Spec:** everything in §4.2 including `EvidencePackage`, `BobAnalysis`, `Signal`, `InvestigationMeta`. Hierarchy validator (no cycles, parents exist). Co-review `BobAnalysis` with Dev 2.
 - **Acceptance:** all models importable; `BobAnalysis.model_json_schema()` produces a valid JSON Schema; integrity function catches dangling `evidence_ids`, unknown `entity_ids`, and hierarchy cycles.
 - **Tests:** valid + invalid fixtures for every model; dangling reference tests; cycle test; schema-export test.
@@ -749,9 +749,9 @@ Daily 10-minute standup (source §21): finished / doing today / blocked. Contrac
   - `POST /investigate`: 409 `NO_EVIDENCE` if no recognized files; 409 `INVESTIGATION_IN_PROGRESS` if running (unless `force` and not running); sets `PROCESSING`; starts a `BackgroundTask`.
   - Runner executes the eight steps in §3.3 and updates `JobState` after each (`RUNNING → DONE`), recording `timings_ms` per step.
   - `GET /status` per §4.5; `GET /investigation` → 404 `RESULT_NOT_READY` until complete.
-  - Depends only on ports (`GraphPort`, `SignalPort`, `InvestigationAgent`, `ReportPort`). Agent selected by `BOB_MODE`.
+  - Depends only on ports (`GraphPort`, `SignalPort`, `InvestigationAgent`, `ReportPort`). Agent selected by `GEMINI_MODE`.
   - Failure handling: catch per step; safe error message; case `FAILED`; job retains partial step states. If the agent returns `meta.degraded=true`, still `COMPLETED` but expose the flag in the result.
-  - Overall wall-clock guard (default 180 s) so a hung Bob call cannot leave the case in `PROCESSING` forever.
+  - Overall wall-clock guard (default 180 s) so a hung Gemini call cannot leave the case in `PROCESSING` forever.
 - **Acceptance:** with `StubAgent`, full state machine runs and status transitions are observable; with real ports (IC-3), full run on demo data succeeds.
 - **Tests:** happy path, failure in each step, double-start conflict, `force` re-run replaces result, timeout guard, status polling sequence.
 
@@ -770,20 +770,20 @@ Daily 10-minute standup (source §21): finished / doing today / blocked. Contrac
 
 - `POST /api/cases/demo` (only when `DEMO_MODE=true`): creates a case, loads the six files from `src/demo-data/jamtara/` through the normal ingest path, leaves the case ready to investigate. Enables a one-click demo and fast recovery after a restart.
 
-**Suggested commits:** `feat: initialize fastapi backend` · `feat: add core evidence and graph schemas` · `feat: add investigation and bob schemas` · `feat: add case api` · `feat: add evidence upload api` · `feat: add investigation orchestration endpoint` · `test: add backend integration tests`.
+**Suggested commits:** `feat: initialize fastapi backend` · `feat: add core evidence and graph schemas` · `feat: add investigation and gemini schemas` · `feat: add case api` · `feat: add evidence upload api` · `feat: add investigation orchestration endpoint` · `test: add backend integration tests`.
 
 ---
 
-## 8. Developer 2 — Evidence / Graph / IBM Bob Owner
+## 8. Developer 2 — Evidence / Graph / Google Gemini Owner
 
-**Branch:** `feature/evidence-bob`
-**Owns:** `ingestion/`, `graph/`, `bob/`, `src/prompts/`. Spec authority over the demo scenario (Appendix B) and prompt design.
-**Rule:** deterministic code handles facts; Bob handles reasoning; the validator gates everything.
+**Branch:** `feature/evidence-gemini`
+**Owns:** `ingestion/`, `graph/`, `gemini/`, `src/prompts/`. Spec authority over the demo scenario (Appendix B) and prompt design.
+**Rule:** deterministic code handles facts; Gemini handles reasoning; the validator gates everything.
 
-### WP-D2-01 — Bob integration spike (P0, S0, *do this first*)
+### WP-D2-01 — Gemini integration spike (P0, S0, *do this first*)
 
-- **Goal:** find out how IBM Bob is actually invoked in this hackathon, without guessing.
-- **Do:** read the hackathon materials/template docs for Bob access (endpoint, auth, model name, request/response format, rate limits, whether structured/JSON output is supported). Write `bob/client.py` skeleton and a smoke script `python -m app.bob.smoke_test` that sends a tiny prompt ("Return only: {\"ok\": true}") in `live` mode and prints success/failure **without printing secrets**.
+- **Goal:** find out how Google Gemini is actually invoked in this hackathon, without guessing.
+- **Do:** read the hackathon materials/template docs for Gemini access (endpoint, auth, model name, request/response format, rate limits, whether structured/JSON output is supported). Write `gemini/client.py` skeleton and a smoke script `python -m app.gemini.smoke_test` that sends a tiny prompt ("Return only: {\"ok\": true}") in `live` mode and prints success/failure **without printing secrets**.
 - **Deliver:** a short written finding shared with the team (transport, auth env vars, JSON reliability, latency, context limit). Update D-07 if reality differs.
 - **Acceptance:** one real round trip works, or a documented blocker plus the fallback plan in §15.
 - **Rule:** if the real mechanism differs from the `BobClient` interface below, only `client.py` changes.
@@ -849,12 +849,12 @@ Daily 10-minute standup (source §21): finished / doing today / blocked. Contrac
 | `NEW_SIM_BURST` | ≥ 3 SIMs activated within 7 days registered to related entities (P2) |
 
 - **Windows and thresholds** are constants in one config dict (tunable, documented).
-- **Acceptance:** on the demo data, signals fire for the planted infrastructure and **do not fire for the decoys** (household shared device would fire `SHARED_DEVICE` — that is expected; the decoy is resolved by Bob, not by hiding the signal. The merchant `FAN_IN` without `PASS_THROUGH` must not produce `PASS_THROUGH`).
+- **Acceptance:** on the demo data, signals fire for the planted infrastructure and **do not fire for the decoys** (household shared device would fire `SHARED_DEVICE` — that is expected; the decoy is resolved by Gemini, not by hiding the signal. The merchant `FAN_IN` without `PASS_THROUGH` must not produce `PASS_THROUGH`).
 - **Tests:** one positive and one negative fixture per signal.
 
 ### WP-D2-06 — Evidence package builder (P0, S3)
 
-- **File:** `bob/package.py`.
+- **File:** `gemini/package.py`.
 - **Spec:** build `EvidencePackage` from case, files, graph, signals, and records.
   - Include all entities (id/type/value), all direct relationships, all signals.
   - Include compact evidence records referenced by relationships or signals; then remaining records until `BOB_MAX_EVIDENCE_RECORDS`. Priority: referenced by signals > referenced by relationships with ≥ 2 evidence IDs > referenced by any relationship > others.
@@ -865,14 +865,14 @@ Daily 10-minute standup (source §21): finished / doing today / blocked. Contrac
 
 ### WP-D2-07 — Prompts and schema files (P0, S3)
 
-- **Files:** `prompts/investigator_system.md`, `prompts/investigator_task.md`, `prompts/investigation_schema.json` (exported by `python -m app.bob.export_schema`), `bob/prompts.py`.
+- **Files:** `prompts/investigator_system.md`, `prompts/investigator_task.md`, `prompts/investigation_schema.json` (exported by `python -m app.gemini.export_schema`), `gemini/prompts.py`.
 - **Spec:** full prompt text in §11.1. `prompts.py` loads files, substitutes `{{PLACEHOLDERS}}` via plain string replacement (no template engine dependency), and computes `prompt_version` = first 8 hex chars of SHA-256 over system + task + schema.
 - **Acceptance:** rendering with the demo package produces a prompt containing case, files, signals, entities, relationships, evidence, and schema sections; `prompt_version` changes when any file changes.
 - **Tests:** placeholder substitution; missing placeholder raises; version hash stability.
 
-### WP-D2-08 — Bob client and investigation agent (P0, S3) — source Phase 6
+### WP-D2-08 — Gemini client and investigation agent (P0, S3) — source Phase 6
 
-- **Files:** `bob/client.py`, `bob/agent.py`, `bob/parser.py`, `bob/validator.py`, `bob/language_guard.py`, `bob/fallback.py`.
+- **Files:** `gemini/client.py`, `gemini/agent.py`, `gemini/parser.py`, `gemini/validator.py`, `gemini/language_guard.py`, `gemini/fallback.py`.
 - **Client interface:**
 
 ```python
@@ -881,7 +881,7 @@ class BobClient(Protocol):
 
 class MockBobClient:     # returns tests/fixtures/bob_analysis_jamtara.json (or a supplied canned string)
 class HttpBobClient:     # real transport per WP-D2-01 spike; httpx; timeout + retry with backoff; never logs keys
-class ReplayBobClient:   # reads a saved REAL Bob response; optional record mode saves live responses
+class ReplayBobClient:   # reads a saved REAL Gemini response; optional record mode saves live responses
 ```
 
 - **Agent flow (`BobInvestigationAgent.investigate`):**
@@ -891,12 +891,12 @@ class ReplayBobClient:   # reads a saved REAL Bob response; optional record mode
   4. `BobAnalysis.model_validate` (Pydantic).
   5. `validator.validate(analysis, package)` per the rules in §11.2 — drop invalid items, collect warnings.
   6. **Repair loop:** if parsing fails, or a critical rule fails (no valid fraud pattern; hierarchy invalid; > 50% of any list dropped), retry up to `BOB_MAX_RETRIES` with a repair prompt containing the concise validation errors (never the whole previous output if it is huge).
-  7. Assign deterministic IDs; assemble `InvestigationResult` = package entities + direct relationships + validated inferred relationships + validated Bob sections; set `meta` (agent mode, prompt version, warnings, dropped counts).
+  7. Assign deterministic IDs; assemble `InvestigationResult` = package entities + direct relationships + validated inferred relationships + validated Gemini sections; set `meta` (agent mode, prompt version, warnings, dropped counts).
   8. If all retries fail: return the **deterministic fallback** result (`fallback.py`: graph + signals rendered as OBSERVED findings, no hierarchy inference, `meta.degraded=true`, clear warning). The orchestrator never fabricates AI output.
 - **Language guard (`language_guard.py`):** warn on definitive-guilt phrasing in any text field ("is guilty", "convicted", "committed the crime", "proven criminal", "definitely"); optionally soften by prefixing "Suspected:" for hierarchy roles. Warnings go to `meta.warnings`.
 - **Logging:** log prompt version, sizes, latency, retry counts, dropped counts. **Never** log prompts containing raw evidence at INFO level, and never log credentials.
 - **Acceptance:** mock client yields a valid `InvestigationResult` on demo data; injecting each invalid-output fixture (dangling evidence ID, unknown entity, bad enum, non-JSON, truncated JSON, cycle) behaves per §11.2; live mode returns a valid result at IC-4.
-- **Tests (`test_bob_*.py`):** parser (fenced JSON, prose-wrapped, truncated); each validator rule; repair loop with a scripted client (fail, fail, succeed; and fail ×3 → fallback); assembly determinism; language guard; fallback result validity. **No test requires a live Bob connection.**
+- **Tests (`test_bob_*.py`):** parser (fenced JSON, prose-wrapped, truncated); each validator rule; repair loop with a scripted client (fail, fail, succeed; and fail ×3 → fallback); assembly determinism; language guard; fallback result validity. **No test requires a live Gemini connection.**
 
 ### WP-D2-09 — Explainability logic (P0, S4) — source Phase 10
 
@@ -905,20 +905,20 @@ class ReplayBobClient:   # reads a saved REAL Bob response; optional record mode
   - The relationship, endpoints, and its `evidence_ids` resolved to full records.
   - `supporting_relationships`: direct relationships that connect the two endpoints via shared neighbors (bounded path search, depth ≤ 3) — this is what makes an inferred `OWNS`/`DIRECTS` edge explainable ("PERSON-014 → TXN-102 → DEVICE-019").
   - `signals` whose entities or evidence overlap.
-  - `narrative`: for AI_INFERRED, Bob's `rationale`; for DETERMINISTIC, a template ("Observed in transactions.csv row 12: ACC-101 transferred 90,000 to ACC-900").
+  - `narrative`: for AI_INFERRED, Gemini's `rationale`; for DETERMINISTIC, a template ("Observed in transactions.csv row 12: ACC-101 transferred 90,000 to ACC-900").
 - **Acceptance:** explain output for a planted inferred relationship lists at least one evidence record from two different source files.
 - **Tests:** deterministic vs inferred narrative, path search bounds, unknown ID.
 
 ### WP-D2-10 — Scenario spec review and integration tests (P0, S2–S3)
 
-- Review the generator and ground truth built by Dev 4 against Appendix B (relationships distributed across files; no single CSV contains the whole answer). Add `test_investigation.py` (upload → graph → mock Bob → result) and property tests: determinism, shuffled-row invariance, idempotent re-ingest.
+- Review the generator and ground truth built by Dev 4 against Appendix B (relationships distributed across files; no single CSV contains the whole answer). Add `test_investigation.py` (upload → graph → mock Gemini → result) and property tests: determinism, shuffled-row invariance, idempotent re-ingest.
 
-### WP-D2-11 — Live Bob tuning and evaluation (P0, S5)
+### WP-D2-11 — Live Gemini tuning and evaluation (P0, S5)
 
-- Run the evaluator (Appendix C) against live Bob output. Iterate prompt wording (versioned) until thresholds pass: coordinator correct, mule recall ≥ 0.9, victim recall ≥ 0.9, zero decoys flagged as MULE/COORDINATOR, grounding rate 100%, fraud pattern matches.
+- Run the evaluator (Appendix C) against live Gemini output. Iterate prompt wording (versioned) until thresholds pass: coordinator correct, mule recall ≥ 0.9, victim recall ≥ 0.9, zero decoys flagged as MULE/COORDINATOR, grounding rate 100%, fraud pattern matches.
 - Save one clean live response to `tests/fixtures/bob_response_live_recorded.json` for `replay` mode (disclose as replay whenever used). Record latency and token size for the docs.
 
-**Suggested commits:** `feat: add csv schema detection` · `feat: add evidence normalization` · `feat: add deterministic graph builder` · `feat: add deterministic fraud signals` · `feat: add bob client and investigation agent` · `feat: add structured bob response validation` · `feat: add relationship explanation` · `test: add evidence and investigation tests`.
+**Suggested commits:** `feat: add csv schema detection` · `feat: add evidence normalization` · `feat: add deterministic graph builder` · `feat: add deterministic fraud signals` · `feat: add gemini client and investigation agent` · `feat: add structured gemini response validation` · `feat: add relationship explanation` · `test: add evidence and investigation tests`.
 
 ---
 
@@ -926,7 +926,7 @@ class ReplayBobClient:   # reads a saved REAL Bob response; optional record mode
 
 **Branch:** `feature/frontend`
 **Owns:** `src/frontend/`.
-**Rules:** talk **only** to FastAPI; no Bob credentials or Bob calls in the browser; times shown in UTC; use "suspected/likely/evidence indicates" wording in any static UI text; every AI-derived item must be one click away from its evidence.
+**Rules:** talk **only** to FastAPI; no Gemini credentials or Gemini calls in the browser; times shown in UTC; use "suspected/likely/evidence indicates" wording in any static UI text; every AI-derived item must be one click away from its evidence.
 
 ### Frontend structure (recommended, D-01)
 
@@ -1091,14 +1091,14 @@ Selecting a finding highlights its `entity_ids` in the graph; selecting a graph 
 
 - **File:** `src/scripts/evaluate_investigation.py` (also importable for tests).
 - **Spec:** input = an `InvestigationResult` JSON + `ground_truth/jamtara.json`; output = metrics in Appendix C and a pass/fail against thresholds; CLI prints a readable table and exits non-zero on fail. Works on mock, live, and replay results.
-- **Acceptance:** mock-Bob result passes; a deliberately corrupted result (wrong coordinator, decoy flagged) fails with clear reasons.
+- **Acceptance:** mock-Gemini result passes; a deliberately corrupted result (wrong coordinator, decoy flagged) fails with clear reasons.
 
 ### WP-D4-04 — Case brief generation (P0, S3–S4) — source Phase 11
 
 - **Files:** `app/reporting/brief.py`, `markdown.py`, `pdf.py` (P2), `app/services/report_service.py` (implements `ReportPort`).
 - **`CaseBrief` model** and sections, all deterministic from the `InvestigationResult` + evidence index:
   1. Header: Case ID, case name, generated-at (UTC), agent mode and prompt version, **schema version**.
-  2. Executive summary (Bob's `summary` verbatim + counts).
+  2. Executive summary (Gemini's `summary` verbatim + counts).
   3. Fraud pattern (name, confidence, indicators, evidence references).
   4. Suspected hierarchy (tree; roles labeled "suspected coordinator", "suspected mule"…).
   5. Key entities (table: entity, type, role, confidence).
@@ -1115,8 +1115,8 @@ Selecting a finding highlights its `entity_ids` in the graph; selecting a graph 
 
 ### WP-D4-05 — End-to-end tooling (P0, S3–S5)
 
-- `tests/e2e/test_demo_flow.py` (in-process `TestClient`, `BOB_MODE=mock`): create case → upload all six demo CSVs → assert detected types/counts → investigate → poll status to `COMPLETED` → fetch result → validate referential integrity → evaluator passes → fetch report → assert sections.
-- `src/scripts/run_demo.py`: CLI that performs the same flow against a **running** server (works with live Bob) and prints a summary; used for rehearsals and as a demo fallback.
+- `tests/e2e/test_demo_flow.py` (in-process `TestClient`, `GEMINI_MODE=mock`): create case → upload all six demo CSVs → assert detected types/counts → investigate → poll status to `COMPLETED` → fetch result → validate referential integrity → evaluator passes → fetch report → assert sections.
+- `src/scripts/run_demo.py`: CLI that performs the same flow against a **running** server (works with live Gemini) and prints a summary; used for rehearsals and as a demo fallback.
 - `src/scripts/seed_demo_case.py`: creates the demo case through the API.
 - `src/Makefile` targets: `setup`, `backend`, `frontend`, `test`, `lint`, `typecheck`, `demo-data`, `seed`, `demo`, `check-submission`, `openapi`.
 - **Acceptance:** `make test` runs backend + e2e green on a fresh clone; `make demo` runs the full flow.
@@ -1126,20 +1126,20 @@ Selecting a finding highlights its `entity_ids` in the graph; selecting a graph 
 | File | Content |
 |---|---|
 | `docs/problem-statement.md` | Who investigates cyber-fraud; why heterogeneous evidence (transactions, calls, SIMs, devices, IPs) is hard to correlate manually; cost of delay; why explainability matters. |
-| `docs/solution-overview.md` | FraudGraph flow; deterministic evidence graph + Bob reasoning; explainability; case brief; what is and is not automated. |
-| `docs/architecture.md` | Diagrams (Mermaid) of components and the investigation sequence; data model; ID scheme; Bob integration (**exactly** what is sent, what is validated, modes mock/live/replay); validation guardrails; limitations. |
-| `docs/setup-guide.md` | Prerequisites with versions; clone; backend setup; frontend setup; configuring Bob (env vars, mock vs live); loading demo data; running tests; running the demo; troubleshooting; expected output. Must be verified on a clean machine (WP-D4-08). |
+| `docs/solution-overview.md` | FraudGraph flow; deterministic evidence graph + Gemini reasoning; explainability; case brief; what is and is not automated. |
+| `docs/architecture.md` | Diagrams (Mermaid) of components and the investigation sequence; data model; ID scheme; Gemini integration (**exactly** what is sent, what is validated, modes mock/live/replay); validation guardrails; limitations. |
+| `docs/setup-guide.md` | Prerequisites with versions; clone; backend setup; frontend setup; configuring Gemini (env vars, mock vs live); loading demo data; running tests; running the demo; troubleshooting; expected output. Must be verified on a clean machine (WP-D4-08). |
 | Top-level `README.md` | Team · Problem Statement · Solution · Key Features · Tech Stack · How to Run · Demo · Known Limitations · What We're Most Proud Of. **No placeholders.** |
 | `src/README.md`, `src/backend/README.md`, `src/frontend/README.md`, `src/demo-data/README.md` | Structure, commands, data dictionary, how the ground truth is used. |
 
-- **Accuracy rule:** document only what is implemented (N10). Known limitations must be honest (synthetic data only, in-memory storage, single-node, Bob quality depends on the model, etc.).
+- **Accuracy rule:** document only what is implemented (N10). Known limitations must be honest (synthetic data only, in-memory storage, single-node, Gemini quality depends on the model, etc.).
 
 ### WP-D4-07 — Demo assets (P0, S6)
 
 - **Screenshots (≥ 3; template names):** `01-home-dashboard.png`, `02-investigation.png`, `03-case-brief.png` (add more, e.g. evidence trace, explain panel). Taken from the running app on real output.
-- **Video (3–5 min, real output, live Bob):** follows the script in §13.2. Record at 1080p with clear narration; run the pre-flight checklist first. Save link in `demo/demo-video-link.txt`.
+- **Video (3–5 min, real output, live Gemini):** follows the script in §13.2. Record at 1080p with clear narration; run the pre-flight checklist first. Save link in `demo/demo-video-link.txt`.
 - **`demo/live-demo-url.txt`:** follow the template's instructions for a project without a hosted demo; do not fabricate a URL.
-- **Presentation (`presentation/slides.pdf`):** six slides per source §17; slide 4 (IBM Bob integration) must match the architecture doc exactly.
+- **Presentation (`presentation/slides.pdf`):** six slides per source §17; slide 4 (Google Gemini integration) must match the architecture doc exactly.
 
 ### WP-D4-08 — Continuous checks, clean-machine test, final validation (P0, S5–S7)
 
@@ -1157,7 +1157,7 @@ Selecting a finding highlights its `entity_ids` in the graph; selecting a graph 
 
 ## 11. Cross-cutting specifications
 
-### 11.1 Bob prompts (store in `src/prompts/`; version-hashed)
+### 11.1 Gemini prompts (store in `src/prompts/`; version-hashed)
 
 **`investigator_system.md`**
 
@@ -1242,7 +1242,7 @@ OUTPUT JSON SCHEMA
 **Repair prompt (used only on retry):**
 "Your previous response failed validation: {{ERRORS}}. Return the complete corrected JSON object only. Use only entity IDs and evidence IDs that appear in the input."
 
-### 11.2 Validation rules for Bob output (`bob/validator.py`)
+### 11.2 Validation rules for Gemini output (`gemini/validator.py`)
 
 | # | Rule | On violation |
 |---|---|---|
@@ -1277,11 +1277,11 @@ Dropped counts and warnings are stored in `meta` and displayed in the UI.
 ### 11.4 Configuration (`src/.env.example`, keys only)
 
 ```
-BOB_MODE=mock                # mock | live | replay
-BOB_API_URL=
-BOB_API_KEY=
-BOB_MODEL=
-BOB_TIMEOUT_SECONDS=90
+GEMINI_MODE=mock                # mock | live | replay
+GEMINI_API_URL=
+GEMINI_API_KEY=
+GEMINI_MODEL=
+GEMINI_TIMEOUT_SECONDS=90
 BOB_MAX_RETRIES=2
 BOB_MAX_EVIDENCE_RECORDS=800
 MAX_UPLOAD_MB=10
@@ -1292,7 +1292,7 @@ LOG_LEVEL=INFO
 DEMO_MODE=true
 ```
 
-(Exact Bob variable names may change after WP-D2-01; update this file and the setup guide together.)
+(Exact Gemini variable names may change after WP-D2-01; update this file and the setup guide together.)
 
 ### 11.5 Performance budgets
 
@@ -1300,8 +1300,8 @@ DEMO_MODE=true
 |---|---|
 | Ingest six demo files | < 2 s |
 | Graph + signals on demo data | < 2 s |
-| Prompt size (demo) | Within Bob's context limit with headroom (measure in WP-D2-01; target ≤ ~40k tokens) |
-| Bob call | ≤ `BOB_TIMEOUT_SECONDS` per attempt; whole investigation ≤ 180 s |
+| Prompt size (demo) | Within Gemini's context limit with headroom (measure in WP-D2-01; target ≤ ~40k tokens) |
+| Gemini call | ≤ `GEMINI_TIMEOUT_SECONDS` per attempt; whole investigation ≤ 180 s |
 | Frontend dashboard render on demo result | < 1.5 s after data arrives |
 | Progress polling | 1 s interval |
 
@@ -1311,15 +1311,15 @@ DEMO_MODE=true
 
 ### 12.1 Test pyramid
 
-| Layer | What | Owner | Live Bob needed? |
+| Layer | What | Owner | Live Gemini needed? |
 |---|---|---|---|
-| Unit | Schemas, normalizers, detector, parser, extraction, builder, signals, validator, parser of Bob output, language guard, report builder | D1, D2, D4 | No |
+| Unit | Schemas, normalizers, detector, parser, extraction, builder, signals, validator, parser of Gemini output, language guard, report builder | D1, D2, D4 | No |
 | Contract | Committed `openapi.json` matches app; fixtures validate against schemas; referential-integrity function | D1 | No |
-| Integration | Upload → normalize → graph → mock Bob → `InvestigationResult`; repository contract suite | D1, D2 | No |
+| Integration | Upload → normalize → graph → mock Gemini → `InvestigationResult`; repository contract suite | D1, D2 | No |
 | End to end | Six demo CSVs → investigate → poll → result → evaluator → report | D4 | No (mock); live run manual at IC-4 |
 | Frontend unit | `toElements`, filters, panels, drawer, timeline, intake table | D3 | No (MSW) |
 | Frontend smoke (P1) | Playwright: intake → progress → dashboard → click edge → evidence → brief | D3 | No (mock) |
-| Live evaluation | Evaluator scores live Bob output against ground truth | D2 | **Yes** (manual, S5) |
+| Live evaluation | Evaluator scores live Gemini output against ground truth | D2 | **Yes** (manual, S5) |
 
 ### 12.2 Required test cases (minimum)
 
@@ -1327,7 +1327,7 @@ DEMO_MODE=true
 - **Ingestion:** each evidence type; alias headers; BOM; delimiter; encoding fallback; empty/header-only; unknown; ambiguous → UNKNOWN; malformed rows; unparseable timestamp; duplicate IDs; determinism.
 - **Graph:** every extraction row; dedupe; aggregation; self-loop; shuffled-input invariance; evidence index.
 - **Signals:** positive and negative per signal; decoys behave as specified.
-- **Bob:** fenced JSON; prose-wrapped JSON; truncated JSON; dangling evidence; unknown entity; invalid enum; cycle; over-dropped lists; repair success; three failures → fallback; assembly determinism.
+- **Gemini:** fenced JSON; prose-wrapped JSON; truncated JSON; dangling evidence; unknown entity; invalid enum; cycle; over-dropped lists; repair success; three failures → fallback; assembly determinism.
 - **API:** every endpoint happy path + each error code in §4.5; multi-file upload; duplicate filename; oversize; non-CSV; unknown file excluded; double investigate → 409; status sequence; result-not-ready; explain; report formats.
 - **Reporting:** all sections; unresolved-ID guard; degraded wording; disclaimer; golden Markdown.
 - **Security:** no secrets in responses/logs; filename traversal rejected; CORS.
@@ -1335,7 +1335,7 @@ DEMO_MODE=true
 
 ### 12.3 Fixtures
 
-`tests/fixtures/` holds `investigation_result_mini.json`, `investigation_result_jamtara.json`, `bob_analysis_jamtara.json`, invalid-Bob-output samples (`bob_invalid_*.json`), and `bob_response_live_recorded.json`. Frontend mocks copy these via `npm run sync:fixtures`.
+`tests/fixtures/` holds `investigation_result_mini.json`, `investigation_result_jamtara.json`, `bob_analysis_jamtara.json`, invalid-Gemini-output samples (`bob_invalid_*.json`), and `bob_response_live_recorded.json`. Frontend mocks copy these via `npm run sync:fixtures`.
 
 ### 12.4 Quality gates (must pass before any PR to `main`)
 
@@ -1347,7 +1347,7 @@ DEMO_MODE=true
 
 ### 13.1 Pre-flight checklist (run before every rehearsal and before recording)
 
-- [ ] Fresh terminal; env vars loaded; `BOB_MODE=live` and `python -m app.bob.smoke_test` succeeds.
+- [ ] Fresh terminal; env vars loaded; `GEMINI_MODE=live` and `python -m app.gemini.smoke_test` succeeds.
 - [ ] Backend and frontend start from the documented commands; `/health` OK.
 - [ ] Demo data regenerated or verified by hash.
 - [ ] Browser at 1920×1080, zoom 100%, notifications off, graph layout cache cleared once and warmed once.
@@ -1362,18 +1362,18 @@ DEMO_MODE=true
 | 0:00–0:30 | Problem: evidence lives in separate systems; the challenge is connecting it | Title / problem slide or intake screen | Problem depth |
 | 0:30–1:00 | Upload six evidence files | Drag all six CSVs | Multi-file upload |
 | 1:00–1:30 | Detection and counts | Detected types, confidence, record counts, one warning example | Schema detection, normalization |
-| 1:30–2:15 | Start investigation; explain deterministic graph vs Bob reasoning | Progress checklist; agent badge shows `LIVE` | Orchestration, Bob integration |
+| 1:30–2:15 | Start investigation; explain deterministic graph vs Gemini reasoning | Progress checklist; agent badge shows `LIVE` | Orchestration, Gemini integration |
 | 2:15–3:00 | Fraud network; click coordinator; show mules | Graph, hierarchy panel | Graph, hierarchy |
 | 3:00–3:30 | Click an inferred (dashed) relationship; open evidence; **Explain this connection** | Detail panel, evidence drawer with raw row and source file/row | Explainability, traceability |
 | 3:30–4:00 | Timeline and fraud pattern (SIM activation → access → transfer → onward) | Timeline, pattern card | Temporal reasoning |
 | 4:00–4:30 | Generate case brief | Brief view, evidence appendix | Case brief |
-| 4:30–5:00 | Architecture slide; how Bob is integrated and validated | Slide 3/4 | IBM Bob integration, technical quality |
+| 4:30–5:00 | Architecture slide; how Gemini is integrated and validated | Slide 3/4 | Google Gemini integration, technical quality |
 
 Keep the total ≤ 5:00. Do not use mocked screenshots for the main flow.
 
 ### 13.3 Presentation (`presentation/slides.pdf`) — six slides (source §17)
 
-1. Problem · 2. Solution (CSV → Evidence Graph → IBM Bob → Case Brief) · 3. Technical architecture · 4. IBM Bob integration (input package, Bob's tasks, validated structured output, guardrails) · 5. Demo (screenshots or live) · 6. Impact and future (state clearly what is *future*; do not claim SIEM, telecom, banking, graph DB, or MCP integrations that are not implemented).
+1. Problem · 2. Solution (CSV → Evidence Graph → Google Gemini → Case Brief) · 3. Technical architecture · 4. Google Gemini integration (input package, Gemini's tasks, validated structured output, guardrails) · 5. Demo (screenshots or live) · 6. Impact and future (state clearly what is *future*; do not claim SIEM, telecom, banking, graph DB, or MCP integrations that are not implemented).
 
 ### 13.4 Final validation runbook (Dev 4 leads; all attend)
 
@@ -1395,7 +1395,7 @@ Keep the total ≤ 5:00. Do not use mocked screenshots for the main flow.
 ### 14.1 Universal wrapper (paste before every WP prompt)
 
 ```
-Context: FraudGraph for the IBM Bob AI Hackathon. The repository came from the
+Context: FraudGraph for the Google Gemini AI Hackathon. The repository came from the
 official Bobathon submission template.
 
 HARD CONSTRAINTS
@@ -1423,7 +1423,7 @@ Read: plan §4 (contracts), §5 (ownership), and the WP section named below.
 **Developer 1**
 
 1. `WP-D1-01` — "Inspect the repository only. Do not implement features. Report structure, existing files, dependencies, what must be preserved, what `validate.yml` and `submission.yaml` require, and propose the migration to `src/{backend,frontend,prompts,demo-data,scripts}`."
-2. `WP-D1-02` — "Create the minimal FastAPI backend per WP-D1-02: app factory, settings, redacting logger, error envelope, `GET /health`, requirements, `.env.example`, stub READMEs. No ingestion, Bob, graph, DB, or auth. Verify `/health` and `pytest`. Stop."
+2. `WP-D1-02` — "Create the minimal FastAPI backend per WP-D1-02: app factory, settings, redacting logger, error envelope, `GET /health`, requirements, `.env.example`, stub READMEs. No ingestion, Gemini, graph, DB, or auth. Verify `/health` and `pytest`. Stop."
 3. `WP-D1-03a` — "Implement core schemas (enums, `EvidenceRecord`, `Entity`, `Relationship`, endpoint matrix) exactly as in §4.1–4.2 with tests. Stop."
 4. `WP-D1-03b` — "Implement the remaining investigation schemas, `EvidencePackage`, `BobAnalysis`, and `validate_referential_integrity` with tests. Stop."
 5. `WP-D1-04` — "Hand-author `investigation_result_mini.json` that validates and passes the integrity check; add `export_openapi.py` and commit `openapi.json`. Stop."
@@ -1431,7 +1431,7 @@ Read: plan §4 (contracts), §5 (ownership), and the WP section named below.
 
 **Developer 2**
 
-1. `WP-D2-01` — "Investigate how IBM Bob is invoked per the hackathon materials I provide (paste them). Implement only `bob/client.py` skeleton and `bob/smoke_test.py`. Do not guess an API shape; list what is unknown."
+1. `WP-D2-01` — "Investigate how Google Gemini is invoked per the hackathon materials I provide (paste them). Implement only `gemini/client.py` skeleton and `gemini/smoke_test.py`. Do not guess an API shape; list what is unknown."
 2. `WP-D2-02` — "Implement CSV parser and schema detector per WP-D2-02 with the alias tables in Appendix A and the test list. Stop."
 3. `WP-D2-03` — "Implement the normalizer, stable evidence IDs, and `IngestionPort` per WP-D2-03 with tests. Stop."
 4. `WP-D2-04` — "Implement entity extraction and the graph builder per the table in WP-D2-04 with tests, including shuffled-input invariance. Stop."
@@ -1464,11 +1464,11 @@ Read: plan §4 (contracts), §5 (ownership), and the WP section named below.
 
 | Risk | Likelihood / impact | Mitigation | Fallback |
 |---|---|---|---|
-| IBM Bob transport unclear or unavailable | Medium / Critical | WP-D2-01 spike on day one; `BobClient` isolates transport | `replay` of a real recorded response (disclosed) for development; never present mock as live. If Bob truly cannot be reached, escalate immediately and document honestly. |
-| Bob returns invalid or partial JSON | High / High | Schema in prompt, parser tolerant of fences, repair loop, validator | Deterministic fallback result with `degraded=true` |
-| Bob hallucinated entities/evidence | Medium / High | Validator V-03/V-04 drops them; evaluator checks grounding | Warn in UI; retry |
+| Google Gemini transport unclear or unavailable | Medium / Critical | WP-D2-01 spike on day one; `BobClient` isolates transport | `replay` of a real recorded response (disclosed) for development; never present mock as live. If Gemini truly cannot be reached, escalate immediately and document honestly. |
+| Gemini returns invalid or partial JSON | High / High | Schema in prompt, parser tolerant of fences, repair loop, validator | Deterministic fallback result with `degraded=true` |
+| Gemini hallucinated entities/evidence | Medium / High | Validator V-03/V-04 drops them; evaluator checks grounding | Warn in UI; retry |
 | Prompt too large | Medium / Medium | Package compaction with priority and budget | Reduce noise rows in demo data; cap records |
-| Bob latency / timeouts | Medium / High | Timeouts, retries, whole-run guard, progress UI | Pre-recorded live segment for the video; `run_demo.py` output |
+| Gemini latency / timeouts | Medium / High | Timeouts, retries, whole-run guard, progress UI | Pre-recorded live segment for the video; `run_demo.py` output |
 | Frontend blocked on backend | High / Medium | OpenAPI + fixtures + MSW | Work continues against mocks |
 | Contract drift between branches | Medium / High | §4.7 governance, generated TS types, contract tests | Contract Change Request process |
 | Dev 2 overloaded | High / High | D-11 rebalance; P1/P2 cut lines (signals, fallback agent) | Cut P2 → P1 in that order |
@@ -1478,7 +1478,7 @@ Read: plan §4 (contracts), §5 (ownership), and the WP section named below.
 | Secrets leaked | Low / Critical | `.env` ignored, `check_submission.py` secret scan, log redaction | Rotate keys immediately, purge history |
 | Overclaiming ("FIR", integrations) | Medium / High | N8/N10 wording review in docs and UI | Edit before submission |
 
-**Cut lines (in order):** PDF export → SQLite → NEW_SIM_BURST signal → delete-file endpoint → hierarchy layout toggle → demo seeding endpoint → deterministic fallback agent (keep only as an error path) → Playwright smoke. **Never cut:** evidence traceability, validator, live Bob run, case brief, docs, clean-machine test.
+**Cut lines (in order):** PDF export → SQLite → NEW_SIM_BURST signal → delete-file endpoint → hierarchy layout toggle → demo seeding endpoint → deterministic fallback agent (keep only as an error path) → Playwright smoke. **Never cut:** evidence traceability, validator, live Gemini run, case brief, docs, clean-machine test.
 
 ---
 
@@ -1492,9 +1492,9 @@ Extended from source §15; every item has an owner who signs it off.
 | ☐ | Evidence types detected; unknown files reported and excluded | D2 |
 | ☐ | Rows normalized; source file and row preserved | D2 |
 | ☐ | Entities normalized; direct relationships generated with evidence IDs | D2 |
-| ☐ | IBM Bob actually invoked in the flow (live) | D2 |
-| ☐ | Bob output validated (schema + referential integrity + language guard) | D2 |
-| ☐ | Every Bob-generated item references real evidence | D2 |
+| ☐ | Google Gemini actually invoked in the flow (live) | D2 |
+| ☐ | Gemini output validated (schema + referential integrity + language guard) | D2 |
+| ☐ | Every Gemini-generated item references real evidence | D2 |
 | ☐ | Fraud hierarchy, network graph, and timeline displayed | D3 |
 | ☐ | Evidence traceable from any finding or relationship in ≤ 2 clicks; Explain works | D3/D2 |
 | ☐ | Case brief generated; all Phase 11 sections; correct wording and disclaimer | D4 |
@@ -1589,7 +1589,7 @@ Headers are normalized first (lowercase, trim, non-alphanumerics → `_`). Requi
 | Devices | `DEV-A` (accounts of MULE-A and MULE-B + their victims), `DEV-B` (MULE-C accounts + victims), `DEV-C` (MULE-D account + victims) | Device reuse across mules A and B. |
 | Shared infrastructure | IP `203.0.113.45` used by DEV-A, DEV-B, DEV-C; IP `198.51.100.23` used by DEV-A and DEV-B; IP `198.51.100.77` used only by DEV-C | Shared IP is the infrastructure link. |
 | Victims | `VIC-01…12` → persons `PER-101…112`, accounts `ACC-V001…V012`, phones +919000001001…1012 | VIC-01–04 → MULE-A; 05–06 → MULE-B; 07–10 → MULE-C; 11–12 → MULE-D. |
-| Burner identities | `BURN-1`, `BURN-2` | Appear only as `customer_id` on swap SIMs in `sim_records`; **absent from `persons.csv`** (tests that Bob does not invent persons). |
+| Burner identities | `BURN-1`, `BURN-2` | Appear only as `customer_id` on swap SIMs in `sim_records`; **absent from `persons.csv`** (tests that Gemini does not invent persons). |
 
 ### B.3 Episode template (12 episodes, one per victim; T0 varies)
 

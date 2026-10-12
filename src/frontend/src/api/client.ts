@@ -61,5 +61,11 @@ export const apiClient = {
     const res = await fetch(`${BASE_URL}/api/cases/${caseId}/report?format=markdown`);
     if (!res.ok) throw new Error('Failed to fetch case report');
     return res.json();
+  },
+
+  explainRelationship: async (caseId: string, relationshipId: string) => {
+    const res = await fetch(`${BASE_URL}/api/cases/${caseId}/explain?relationship_id=${encodeURIComponent(relationshipId)}`);
+    if (!res.ok) throw new Error('Failed to fetch explanation');
+    return res.json();
   }
 };

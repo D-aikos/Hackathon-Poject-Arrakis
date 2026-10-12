@@ -1,5 +1,6 @@
 import io
-import pandas as pd
+import csv
+from datetime import datetime
 from typing import List
 
 from src.backend.app.services.ports import IngestionPort
@@ -41,9 +42,9 @@ class CSVParser(IngestionPort):
             prefix = "LOC"
             id_col = "location_id"
 
-        df = pd.read_csv(io.StringIO(text), dtype=str, keep_default_na=False)
-        for i, row in df.iterrows():
-            raw_dict = row.to_dict()
+        reader = csv.DictReader(io.StringIO(text))
+        for i, row in enumerate(reader):
+            raw_dict = dict(row)
             key = raw_dict.get(id_col, "")
             if key and key.upper().startswith(f"{prefix}-"):
                 ev_id = key
@@ -56,13 +57,11 @@ class CSVParser(IngestionPort):
             ts_str = raw_dict.get('timestamp') or raw_dict.get('activation_time') or raw_dict.get('event_timestamp')
             if ts_str:
                 try:
-                    ts = pd.to_datetime(ts_str, utc=True, errors='coerce')
-                    if pd.notna(ts):
-                        ts = ts.to_pydatetime()
-                    else:
-                        ts = None
+                    # Simple ISO format parsing fallback
+                    ts_str_clean = ts_str.replace("Z", "+00:00")
+                    ts = datetime.fromisoformat(ts_str_clean)
                 except:
-                    pass
+                    ts = None
 
             record = EvidenceRecord(
                 evidence_id=ev_id,

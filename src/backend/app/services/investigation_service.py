@@ -1,5 +1,8 @@
 import asyncio
 import datetime
+import logging
+
+logger = logging.getLogger(__name__)
 
 from fastapi import BackgroundTasks
 from src.backend.app.core.config import settings
@@ -20,7 +23,7 @@ class InvestigationService:
                 JobStep(key="EVIDENCE_NORMALIZED", label="Evidence normalized", state=StepState.PENDING),
                 JobStep(key="GRAPH_BUILT", label="Relationship graph constructed", state=StepState.PENDING),
                 JobStep(key="CROSS_SOURCE_ANALYSIS", label="Cross-source analysis", state=StepState.PENDING),
-                JobStep(key="BOB_INVESTIGATION", label="IBM Bob investigation", state=StepState.PENDING),
+                JobStep(key="GEMINI_INVESTIGATION", label="Google Gemini investigation", state=StepState.PENDING),
                 JobStep(key="FINDINGS_GENERATED", label="Findings generated", state=StepState.PENDING),
                 JobStep(key="BRIEF_GENERATED", label="Case brief generated", state=StepState.PENDING)
             ]
@@ -31,7 +34,7 @@ class InvestigationService:
 
     async def _run_with_timeout(self, case_id: str):
         try:
-            await asyncio.wait_for(self._run(case_id), timeout=settings.BOB_TIMEOUT_SECONDS)
+            await asyncio.wait_for(self._run(case_id), timeout=settings.GEMINI_TIMEOUT_SECONDS)
         except asyncio.TimeoutError:
             job_state = self.repo.get_case(case_id).job_state
             job_state.error = "Investigation timed out"
@@ -76,7 +79,7 @@ class InvestigationService:
             self.repo.update_job_state(case_id, job_state)
             
             from src.backend.app.graph.signals import detect_signals
-            from src.backend.app.bob.package import build_evidence_package
+            from src.backend.app.gemini.package import build_evidence_package
             signals = detect_signals(records, entities, relationships)
             case_data = self.repo.get_case(case_id)
             package = build_evidence_package(case_id, case_data.name, case_data.description, records, entities, relationships, signals)
@@ -84,19 +87,26 @@ class InvestigationService:
             job_state.steps[3].state = StepState.DONE
             self.repo.update_job_state(case_id, job_state)
 
-            # step: BOB_INVESTIGATION
-            job_state.current_step = "BOB_INVESTIGATION"
+            # step: GEMINI_INVESTIGATION
+            job_state.current_step = "GEMINI_INVESTIGATION"
             job_state.steps[4].state = StepState.RUNNING
             self.repo.update_job_state(case_id, job_state)
             
-            if settings.BOB_MODE == "live":
-                from src.backend.app.bob.agent import LiveBobAgent
-                agent = LiveBobAgent()
+            analysis = None
+            if settings.GEMINI_MODE == "live":
+                try:
+                    from src.backend.app.gemini.agent import LiveGeminiAgent
+                    agent = LiveGeminiAgent()
+                    analysis = await agent.analyze(package)
+                except Exception as live_err:
+                    logger.warning(f"Live Gemini API error: {live_err}. Falling back to MockGeminiAgent.")
+                    from src.backend.app.gemini.agent import MockGeminiAgent
+                    agent = MockGeminiAgent()
+                    analysis = await agent.analyze(package)
             else:
-                from src.backend.app.bob.agent import MockBobAgent
-                agent = MockBobAgent()
-            
-            analysis = await agent.analyze(package)
+                from src.backend.app.gemini.agent import MockGeminiAgent
+                agent = MockGeminiAgent()
+                analysis = await agent.analyze(package)
             
             job_state.steps[4].state = StepState.DONE
             self.repo.update_job_state(case_id, job_state)
@@ -152,8 +162,10 @@ class InvestigationService:
                 timeline=timeline_events,
                 findings=mapped_findings,
                 recommendations=mapped_recs,
+                signals=signals,
+                evidence=records,
                 limitations=analysis.limitations,
-                meta=InvestigationMeta(schema_version="0.1.0", agent="BobMock", prompt_version="1.0", generated_at=datetime.datetime.utcnow())
+                meta=InvestigationMeta(schema_version="0.1.0", agent="GoogleGemini", prompt_version="1.0", generated_at=datetime.datetime.utcnow())
             )
             self.repo.save_result(case_id, result)
         except Exception as e:

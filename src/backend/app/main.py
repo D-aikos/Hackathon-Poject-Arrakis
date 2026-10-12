@@ -36,5 +36,5 @@ def health_check():
         "status": "ok",
         "version": "1.0.0",
         "schema_version": "0.1.0",
-        "bob_mode": settings.BOB_MODE
+        "gemini_mode": settings.GEMINI_MODE
     }

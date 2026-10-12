@@ -6,7 +6,7 @@ from .common import Basis, Confidence, Priority, RelationshipType, Severity
 from .investigation import FraudPattern, InvestigationHierarchy
 
 
-class BobInferredRelationship(BaseModel):
+class GeminiInferredRelationship(BaseModel):
     source_entity_id: str
     target_entity_id: str
     relationship_type: RelationshipType
@@ -14,7 +14,7 @@ class BobInferredRelationship(BaseModel):
     evidence_ids: list[str] = Field(min_length=1)
     rationale: str
 
-class BobFinding(BaseModel):
+class GeminiFinding(BaseModel):
     title: str
     description: str
     basis: Basis
@@ -24,25 +24,25 @@ class BobFinding(BaseModel):
     evidence_ids: list[str] = Field(min_length=1)
     uncertainty_note: str | None = None
 
-class BobTimelineEvent(BaseModel):
+class GeminiTimelineEvent(BaseModel):
     timestamp: datetime
     event_type: str
     description: str
     entity_ids: list[str] = []
     evidence_ids: list[str] = Field(min_length=1)
 
-class BobRecommendation(BaseModel):
+class GeminiRecommendation(BaseModel):
     action: str
     rationale: str
     evidence_ids: list[str] = Field(min_length=1)
     priority: Priority
 
-class BobAnalysis(BaseModel):
+class GeminiAnalysis(BaseModel):
     summary: str
     fraud_pattern: FraudPattern
-    inferred_relationships: list[BobInferredRelationship]
+    inferred_relationships: list[GeminiInferredRelationship]
     hierarchy: InvestigationHierarchy
-    timeline: list[BobTimelineEvent]
-    findings: list[BobFinding]
-    recommendations: list[BobRecommendation]
+    timeline: list[GeminiTimelineEvent]
+    findings: list[GeminiFinding]
+    recommendations: list[GeminiRecommendation]
     limitations: list[str] = []

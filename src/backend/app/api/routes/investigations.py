@@ -31,7 +31,8 @@ def get_status(case_id: str):
         "case_id": case_id,
         "status": case.status,
         "current_step": case.job_state.current_step if case.job_state else None,
-        "steps": [s.model_dump() for s in case.job_state.steps] if case.job_state else []
+        "steps": [s.model_dump() for s in case.job_state.steps] if case.job_state else [],
+        "error": case.job_state.error if case.job_state else None
     }
 
 @router.get("/{case_id}/investigation", response_model=InvestigationResult)
@@ -55,9 +56,8 @@ def explain_relationship(case_id: str, relationship_id: str):
     
     from src.backend.app.graph.explain import explain_relationship as do_explain
     
-    records = repo.get_records(case_id)
-    # mock signals for now
-    signals = []
+    records = repo.get_records(case_id) or []
+    signals = getattr(result, 'signals', []) or []
     
     explanation = do_explain(relationship_id, result.entities, result.relationships, records, signals)
     
@@ -65,5 +65,3 @@ def explain_relationship(case_id: str, relationship_id: str):
         raise HTTPException(status_code=404, detail={"code": "RELATIONSHIP_NOT_FOUND", "message": "Relationship not found"})
         
     return explanation
-            
-    raise HTTPException(status_code=404, detail={"code": "RELATIONSHIP_NOT_FOUND", "message": "Relationship not found"})

@@ -39,7 +39,7 @@ I built the Cyber Fraud Network Analyzer, an automated threat intelligence platf
 |---|---|
 | **Languages** | [e.g., Python, TypeScript] |
 | **Frameworks** | [e.g., FastAPI, React] |
-| **IBM Technologies** | [e.g., watsonx.ai, IBM Bob, IBM Cloud] |
+| **IBM Technologies** | [e.g., watsonx.ai, Google Gemini, IBM Cloud] |
 | **Databases** | [e.g., PostgreSQL, Redis] |
 | **Other** | [e.g., Docker, GitHub Actions] |
 

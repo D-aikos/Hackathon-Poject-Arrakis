@@ -13,7 +13,7 @@ export function RelationshipDetailPanel({ relationship, onClose, onExplain }: Re
     <div className="absolute top-4 right-4 w-80 bg-[#121212]/95 backdrop-blur-md border border-gray-800 rounded-xl shadow-2xl z-20 flex flex-col">
       <div className="flex items-center justify-between p-4 border-b border-gray-800">
         <div className="flex items-center space-x-2">
-          <Link2 className="w-4 h-4 text-bob-orange" />
+          <Link2 className="w-4 h-4 text-gemini-orange" />
           <h3 className="text-sm font-bold text-white uppercase tracking-wider">Connection</h3>
         </div>
         <button onClick={onClose} className="text-gray-500 hover:text-white transition-colors">
@@ -26,7 +26,7 @@ export function RelationshipDetailPanel({ relationship, onClose, onExplain }: Re
           <span className="text-xs font-mono text-gray-400 truncate max-w-full">{relationship.source_entity_id}</span>
           <div className="flex items-center space-x-2 my-2 w-full justify-center">
             <div className="h-px bg-gray-700 flex-1"></div>
-            <span className="text-[10px] font-bold text-bob-orange px-2 py-0.5 bg-bob-orange/10 rounded-full border border-bob-orange/20">
+            <span className="text-[10px] font-bold text-gemini-orange px-2 py-0.5 bg-gemini-orange/10 rounded-full border border-gemini-orange/20">
               {relationship.relationship_type}
             </span>
             <div className="h-px bg-gray-700 flex-1"></div>

@@ -25,15 +25,15 @@ To ensure all four developers can work simultaneously and safely without steppin
 ---
 
 ## Developer 2: Evidence / Graph / Intelligence Core
-**Branch:** `feature/evidence-bob`
-**Primary Goal:** Data Processing, Graph construction, and IBM Bob Agent
+**Branch:** `feature/evidence-gemini`
+**Primary Goal:** Data Processing, Graph construction, and Google Gemini Agent
 
-- **Ownership:** `src/backend/app/ingestion/`, `src/backend/app/graph/`, `src/backend/app/bob/`.
+- **Ownership:** `src/backend/app/ingestion/`, `src/backend/app/graph/`, `src/backend/app/gemini/`.
 - **Key Responsibilities:** 
   1. Build the CSV schema detector and normalization parsers in `ingestion/`.
   2. Build the Graph Builder to create `Entity` and `Relationship` models.
-  3. Implement the `BobInvestigationAgent` to send context to Bob and parse the response into `BobAnalysis`.
-- **Implementation Note:** Bob output must be validated against `BobAnalysis` schema and any generated relationships/findings must point to valid evidence IDs.
+  3. Implement the `BobInvestigationAgent` to send context to Gemini and parse the response into `BobAnalysis`.
+- **Implementation Note:** Gemini output must be validated against `BobAnalysis` schema and any generated relationships/findings must point to valid evidence IDs.
 - **Conflict Avoidance:** You build within your folders. You implement the ports defined by Dev 1.
 
 ---
@@ -65,6 +65,6 @@ To ensure all four developers can work simultaneously and safely without steppin
 1. **CF-1 Checkpoint:** Dev 1 freezes schemas v0.1.0 and provides golden fixture `investigation_result_mini.json`.
 2. **Phase 1 Merge:** Dev 4 merges demo data. Dev 2 merges ingestion logic.
 3. **CF-2 Checkpoint:** Dev 1 API routes are complete and frozen.
-4. **Phase 2 Merge:** Dev 2 merges IBM Bob integration. Dev 1 merges orchestration. 
+4. **Phase 2 Merge:** Dev 2 merges Google Gemini integration. Dev 1 merges orchestration. 
 5. **Phase 3 Merge:** Dev 3 merges frontend with real API calls using React Query.
 6. **Final Integration:** Dev 4 merges end-to-end tests and reporting.

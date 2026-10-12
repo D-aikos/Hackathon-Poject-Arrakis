@@ -6,7 +6,7 @@ export const mockInvestigationData = {
     { id: "p2", type: "PERSON", value: "Amit Singh", attributes: { risk: "MEDIUM", role: "MULE" } },
     { id: "ph1", type: "PHONE", value: "+91-9876543210", attributes: { carrier: "Jio" } },
     { id: "ph2", type: "PHONE", value: "+91-9999988888", attributes: { carrier: "Airtel" } },
-    { id: "acc1", type: "ACCOUNT", value: "BOB-123456789", attributes: { bank: "BOB", balance: "0" } },
+    { id: "acc1", type: "ACCOUNT", value: "GEMINI-123456789", attributes: { bank: "GEMINI", balance: "0" } },
     { id: "acc2", type: "ACCOUNT", value: "HDFC-98765432", attributes: { bank: "HDFC", balance: "45000" } }
   ],
   relationships: [
@@ -55,7 +55,7 @@ export const mockInvestigationData = {
   ],
   timeline: [
     { id: "t1", timestamp: "2026-09-28T10:00:00Z", event_type: "SIM_REISSUE", description: "SIM reissued for +91-9876543210" },
-    { id: "t2", timestamp: "2026-09-28T10:15:00Z", event_type: "LOGIN", description: "Login to BOB-123456789 from new IP" },
+    { id: "t2", timestamp: "2026-09-28T10:15:00Z", event_type: "LOGIN", description: "Login to GEMINI-123456789 from new IP" },
   ],
   hierarchy: {
     nodes: [
@@ -64,6 +64,6 @@ export const mockInvestigationData = {
     ]
   },
   evidence: [
-    { id: "ev1", source_file: "transactions.csv", source_row: 12, attributes: { amount: "45000", sender: "BOB-123", receiver: "HDFC-987" }, raw: "2026-09-28T10:20:00Z,BOB-123,HDFC-987,45000,UPI", timestamp: "2026-09-28T10:20:00Z" }
+    { id: "ev1", source_file: "transactions.csv", source_row: 12, attributes: { amount: "45000", sender: "GEMINI-123", receiver: "HDFC-987" }, raw: "2026-09-28T10:20:00Z,GEMINI-123,HDFC-987,45000,UPI", timestamp: "2026-09-28T10:20:00Z" }
   ]
 };

@@ -4,6 +4,7 @@ from pydantic import BaseModel, Field
 
 from .common import Basis, Confidence, Priority, Role, Severity
 from .graph import Entity, Relationship
+from .evidence import EvidenceRecord
 
 
 class TimelineEvent(BaseModel):
@@ -82,3 +83,4 @@ class InvestigationResult(BaseModel):
     signals: list[Signal] = []
     limitations: list[str] = []
     meta: InvestigationMeta
+    evidence: list[EvidenceRecord] = []

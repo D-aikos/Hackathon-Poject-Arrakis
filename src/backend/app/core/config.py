@@ -2,13 +2,12 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
 class Settings(BaseSettings):
-    BOB_MODE: str = "mock"
-    BOB_API_URL: str = ""
-    BOB_API_KEY: str = ""
-    BOB_MODEL: str = ""
-    BOB_TIMEOUT_SECONDS: int = 90
-    BOB_MAX_RETRIES: int = 2
-    BOB_MAX_EVIDENCE_RECORDS: int = 800
+    GEMINI_MODE: str = "mock"
+    GEMINI_API_KEY: str = ""
+    GEMINI_MODEL: str = "gemini-3.1-flash-lite"
+    GEMINI_TIMEOUT_SECONDS: int = 90
+    GEMINI_MAX_RETRIES: int = 2
+    GEMINI_MAX_EVIDENCE_RECORDS: int = 800
     MAX_UPLOAD_MB: int = 10
     MAX_ROWS_PER_FILE: int = 50000
     DATA_DIR: str = "./.data"

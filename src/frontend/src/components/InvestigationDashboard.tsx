@@ -21,7 +21,16 @@ export function InvestigationDashboard({ data, onBack }: InvestigationDashboardP
   const [sidebarTab, setSidebarTab] = useState<'overview' | 'findings' | 'hierarchy' | 'actions'>('overview');
 
   const getEvidence = (id: string) => {
-    return data.evidence?.find((e: any) => e.id === id) || null;
+    const ev = data.evidence?.find((e: any) => e.evidence_id === id || e.id === id);
+    if (!ev) return null;
+    return {
+      id: ev.evidence_id || ev.id,
+      source_file: ev.source_file,
+      source_row: ev.source_row,
+      attributes: ev.attributes || {},
+      raw: typeof ev.raw === 'string' ? ev.raw : JSON.stringify(ev.raw, null, 2),
+      timestamp: ev.timestamp
+    };
   };
 
   const selectedEntity = data.entities.find((e: any) => e.id === selectedEntityId);
@@ -33,7 +42,7 @@ export function InvestigationDashboard({ data, onBack }: InvestigationDashboardP
       <header className="h-16 border-b border-gray-800/80 bg-[#121212] flex items-center justify-between px-6 shrink-0 shadow-md z-10">
         <div className="flex items-center space-x-6">
           <div className="flex items-center space-x-2">
-            <ShieldAlert className="w-6 h-6 text-bob-orange" />
+            <ShieldAlert className="w-6 h-6 text-gemini-orange" />
             <div className="flex flex-col justify-center">
                 <span className="text-xl font-black tracking-[0.15em] text-transparent bg-clip-text bg-gradient-to-r from-white to-gray-400 leading-none">ARRAKIS</span>
                 <span className="text-[9px] text-ibm-blue font-bold tracking-[0.2em] uppercase mt-1">Intelligence Platform</span>
@@ -100,6 +109,7 @@ export function InvestigationDashboard({ data, onBack }: InvestigationDashboardP
              )}
              {selectedExplainId && (
                <ExplainPanel 
+                 caseId={data.case_id}
                  relationshipId={selectedExplainId}
                  onClose={() => setSelectedExplainId(null)}
                  onViewEvidence={(id) => setSelectedEvidenceId(id)}
@@ -132,12 +142,12 @@ export function InvestigationDashboard({ data, onBack }: InvestigationDashboardP
 
         </div>
 
-        {/* Right Side: Bob AI Analysis Panel */}
+        {/* Right Side: Gemini AI Analysis Panel */}
         <div className="w-[450px] border-l border-gray-800/80 bg-[#121212] shrink-0 flex flex-col shadow-[-10px_0_30px_rgba(0,0,0,0.5)] z-20">
           
           <div className="flex items-center space-x-2 px-6 py-4 border-b border-gray-800/80 bg-[#161616]">
             <span className="w-2 h-2 rounded-full bg-green-500 animate-pulse shadow-[0_0_8px_rgba(34,197,94,0.6)]"></span>
-            <h2 className="text-xs font-bold uppercase tracking-widest text-bob-orange flex-1">Bob AI Agent</h2>
+            <h2 className="text-xs font-bold uppercase tracking-widest text-gemini-orange flex-1">Gemini AI Agent</h2>
           </div>
 
           {/* Tabs */}
@@ -172,7 +182,7 @@ export function InvestigationDashboard({ data, onBack }: InvestigationDashboardP
           {/* Scrollable Tab Content */}
           <div className="flex-1 overflow-y-auto">
             {sidebarTab === 'overview' && (
-              <div className="p-6 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-bob-orange/10 via-[#121212] to-[#121212] min-h-full">
+              <div className="p-6 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-gemini-orange/10 via-[#121212] to-[#121212] min-h-full">
                 <h3 className="text-xl font-black tracking-wide text-white mb-3">{data.fraud_pattern.name}</h3>
                 <p className="text-sm text-gray-300 leading-relaxed bg-[#1a1a1a] p-4 rounded-lg border border-gray-800/50 shadow-inner">
                   {data.fraud_pattern.description}
@@ -230,9 +240,9 @@ export function InvestigationDashboard({ data, onBack }: InvestigationDashboardP
                   {data.recommendations.length === 0 ? (
                     <div className="text-center py-10 text-gray-500 text-sm">No recommended actions.</div>
                   ) : data.recommendations.map((rec: any) => (
-                    <div key={rec.id} className="bg-[#1a1a1a] border-l-4 border-bob-orange rounded-r-xl p-4 shadow-sm">
+                    <div key={rec.id} className="bg-[#1a1a1a] border-l-4 border-gemini-orange rounded-r-xl p-4 shadow-sm">
                        <div className="flex items-start">
-                         <CheckCircle2 className="w-5 h-5 text-bob-orange mr-3 shrink-0 mt-0.5" />
+                         <CheckCircle2 className="w-5 h-5 text-gemini-orange mr-3 shrink-0 mt-0.5" />
                          <div>
                            <p className="text-sm font-bold text-gray-100">{rec.action}</p>
                            <p className="text-sm text-gray-400 mt-2 leading-relaxed bg-[#141414] p-3 rounded border border-gray-800">{rec.rationale}</p>

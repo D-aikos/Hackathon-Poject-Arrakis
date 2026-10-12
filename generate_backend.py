@@ -32,13 +32,13 @@ select = ["E", "F", "I"]
 ignore = []
 """)
 
-create_file("src/.env.example", """BOB_MODE=mock
-BOB_API_URL=
-BOB_API_KEY=
-BOB_MODEL=
-BOB_TIMEOUT_SECONDS=90
-BOB_MAX_RETRIES=2
-BOB_MAX_EVIDENCE_RECORDS=800
+create_file("src/.env.example", """GEMINI_MODE=mock
+GEMINI_API_URL=
+GEMINI_API_KEY=
+GEMINI_MODEL=
+GEMINI_TIMEOUT_SECONDS=90
+GEMINI_MAX_RETRIES=2
+GEMINI_MAX_EVIDENCE_RECORDS=800
 MAX_UPLOAD_MB=10
 MAX_ROWS_PER_FILE=50000
 DATA_DIR=./.data
@@ -51,13 +51,13 @@ DEMO_MODE=false
 create_file("src/backend/app/core/config.py", """from pydantic_settings import BaseSettings
 
 class Settings(BaseSettings):
-    BOB_MODE: str = "mock"
-    BOB_API_URL: str = ""
-    BOB_API_KEY: str = ""
-    BOB_MODEL: str = ""
-    BOB_TIMEOUT_SECONDS: int = 90
-    BOB_MAX_RETRIES: int = 2
-    BOB_MAX_EVIDENCE_RECORDS: int = 800
+    GEMINI_MODE: str = "mock"
+    GEMINI_API_URL: str = ""
+    GEMINI_API_KEY: str = ""
+    GEMINI_MODEL: str = ""
+    GEMINI_TIMEOUT_SECONDS: int = 90
+    GEMINI_MAX_RETRIES: int = 2
+    GEMINI_MAX_EVIDENCE_RECORDS: int = 800
     MAX_UPLOAD_MB: int = 10
     MAX_ROWS_PER_FILE: int = 50000
     DATA_DIR: str = "./.data"
@@ -76,8 +76,8 @@ from .config import settings
 
 class RedactingFilter(logging.Filter):
     def filter(self, record):
-        if isinstance(record.msg, str) and settings.BOB_API_KEY:
-            record.msg = record.msg.replace(settings.BOB_API_KEY, "***REDACTED***")
+        if isinstance(record.msg, str) and settings.GEMINI_API_KEY:
+            record.msg = record.msg.replace(settings.GEMINI_API_KEY, "***REDACTED***")
         return True
 
 def setup_logging():
@@ -398,7 +398,7 @@ def health_check():
         "status": "ok",
         "version": "1.0.0",
         "schema_version": "0.1.0",
-        "bob_mode": settings.BOB_MODE
+        "gemini_mode": settings.GEMINI_MODE
     }
 """)
 
@@ -420,7 +420,7 @@ class InvestigationService:
                 JobStep(key="EVIDENCE_NORMALIZED", label="Evidence normalized", state=StepState.PENDING),
                 JobStep(key="GRAPH_BUILT", label="Relationship graph constructed", state=StepState.PENDING),
                 JobStep(key="CROSS_SOURCE_ANALYSIS", label="Cross-source analysis", state=StepState.PENDING),
-                JobStep(key="BOB_INVESTIGATION", label="IBM Bob investigation", state=StepState.PENDING),
+                JobStep(key="BOB_INVESTIGATION", label="Google Gemini investigation", state=StepState.PENDING),
                 JobStep(key="FINDINGS_GENERATED", label="Findings generated", state=StepState.PENDING),
                 JobStep(key="BRIEF_GENERATED", label="Case brief generated", state=StepState.PENDING)
             ]
