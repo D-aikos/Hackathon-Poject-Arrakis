@@ -99,18 +99,6 @@ export function CaseIntake() {
                 <span className="w-1.5 h-1.5 rounded-full bg-green-500 animate-pulse" />
                 <span>Google Gemini Active</span>
              </div>
-             
-             <div className="h-6 w-px bg-gray-800"></div>
-             
-             {/* Sleek Partnership Badge */}
-             <div className="flex items-center space-x-3 text-sm font-bold tracking-tight">
-                <span className="text-ibm-blue">Google</span>
-                <span className="text-gray-600 font-light">x</span>
-                <span className="text-gemini-orange flex items-center">
-                  <div className="w-5 h-5 bg-gemini-orange text-white flex items-center justify-center rounded-sm mr-1.5 text-xs">B</div>
-                  GEMINI
-                </span>
-             </div>
           </div>
         </div>
 

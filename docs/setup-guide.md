@@ -6,74 +6,84 @@
 
 Before you begin, ensure you have the following installed:
 
-- [ ] [e.g., Python 3.11+]
-- [ ] [e.g., Node.js 18+]
-- [ ] [e.g., Docker Desktop]
-- [ ] [e.g., An IBM Cloud account with watsonx.ai access]
+- [x] Python 3.11+
+- [x] Node.js 18+ and npm
+- [x] Google Gemini API Key (obtain from [Google AI Studio](https://aistudio.google.com/))
 
 ## Environment Variables
 
-Copy `.env.example` to `.env` and fill in the values:
+Copy `.env.example` to `.env` and fill in your Gemini API key:
 
 ```bash
 cp .env.example .env
 ```
 
-| Variable | Description | Required |
-|---|---|---|
-| `WATSONX_API_KEY` | Your IBM watsonx.ai API key | Yes |
-| `WATSONX_PROJECT_ID` | Your watsonx.ai project ID | Yes |
-| `DATABASE_URL` | PostgreSQL connection string | Yes |
-| `SLACK_WEBHOOK_URL` | Slack webhook for alerts | No |
+| Variable | Description | Required | Default |
+|---|---|---|---|
+| `GEMINI_API_KEY` | Your Google Gemini API Key | Yes (for live mode) | `""` |
+| `GEMINI_MODEL` | Gemini LLM model identifier | No | `gemini-3.8-flash` |
+| `GEMINI_MODE` | Execution mode (`live` or `mock`) | No | `live` |
+| `DEMO_MODE` | Enable synthetic Jamtara demo dataset | No | `True` |
+
+*(Note: Set `GEMINI_MODE=mock` to run offline without an external API key).*
 
 ## Installation
 
 ```bash
 # 1. Clone the repository
-git clone https://github.com/[your-org]/[your-repo].git
-cd [your-repo]
+git clone https://github.com/D-aikos/bob-ai-hackathon-The-Exploiters.git
+cd bob-ai-hackathon-The-Exploiters
 
 # 2. Install backend dependencies
-[your command — e.g.: pip install -r requirements.txt]
+pip install -r src/backend/requirements.txt
 
-# 3. Install frontend dependencies (if applicable)
-[your command — e.g.: cd frontend && npm install]
-
-# 4. Set up the database (if applicable)
-[your command — e.g.: python manage.py migrate]
+# 3. Install frontend dependencies
+cd src/frontend
+npm install
+cd ../..
 ```
 
 ## Running the Application
 
+To run the application, open **two separate terminals**:
+
+### Terminal 1: Start the Backend (FastAPI / Uvicorn)
 ```bash
-# Start the backend
-[your command — e.g.: uvicorn app.main:app --reload]
-
-# Start the frontend (in a separate terminal, if applicable)
-[your command — e.g.: cd frontend && npm run dev]
+python -m uvicorn src.backend.app.main:app --reload --port 8000
 ```
+- Available at: `http://127.0.0.1:8000`
+- Swagger OpenAPI documentation: `http://127.0.0.1:8000/docs`
 
-The application will be available at: `http://localhost:[PORT]`
-
-## Running Tests
-
+### Terminal 2: Start the Frontend (React / Vite)
 ```bash
-[your test command — e.g.: pytest tests/ -v]
+cd src/frontend
+npm run dev
 ```
+- Available at: `http://localhost:5173`
 
-## Quick Demo (Optional)
-
-If you have a demo script or sample data to showcase the project quickly:
+## Running Tests & Verifications
 
 ```bash
-[e.g.: python demo/seed_demo_data.py]
-[e.g.: open http://localhost:8000/demo]
+# Test Gemini connection
+python src/backend/test_gemini_connection.py
+
+# Verify demo data generation
+python src/scripts/generate_demo_data.py
+
+# Check submission requirements
+python src/scripts/check_submission.py
 ```
+
+## Quick Demo
+
+1. Open `http://localhost:5173` in your browser.
+2. Click **Start Jamtara Syndicate Demo Case** to automatically load 458 forensic entities and 365 cross-source links.
+3. Observe real-time progress steps as Google Gemini conducts cross-source threat analysis and generates the case brief.
 
 ## Troubleshooting
 
 | Issue | Solution |
 |---|---|
-| [e.g., `ModuleNotFoundError`] | [e.g., Run `pip install -r requirements.txt` again] |
-| [e.g., Database connection refused] | [e.g., Ensure PostgreSQL is running: `docker compose up db`] |
-| [e.g., watsonx.ai 401 error] | [e.g., Check `WATSONX_API_KEY` in your `.env` file] |
+| `ModuleNotFoundError: No module named 'src'` | Run from the repository root, or ensure `python -m uvicorn ...` is used. |
+| `GEMINI_API_KEY is missing` | Ensure your `.env` contains `GEMINI_API_KEY="AIza..."` or set `GEMINI_MODE=mock`. |
+| Port 8000 already in use | Stop any process already bound to 8000, or choose a different port. |

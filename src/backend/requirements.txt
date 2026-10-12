@@ -5,3 +5,4 @@ pydantic-settings
 pandas
 python-multipart
 httpx
+google-genai

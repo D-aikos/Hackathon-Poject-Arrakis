@@ -815,6 +815,73 @@
         ],
         "title": "EntityType"
       },
+      "EvidenceRecord": {
+        "properties": {
+          "evidence_id": {
+            "type": "string",
+            "title": "Evidence Id"
+          },
+          "source_file": {
+            "type": "string",
+            "title": "Source File"
+          },
+          "source_row": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Source Row"
+          },
+          "type": {
+            "$ref": "#/components/schemas/EvidenceType"
+          },
+          "timestamp": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Timestamp"
+          },
+          "attributes": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Attributes"
+          },
+          "raw": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object",
+            "title": "Raw"
+          }
+        },
+        "type": "object",
+        "required": [
+          "evidence_id",
+          "source_file",
+          "source_row",
+          "type",
+          "attributes",
+          "raw"
+        ],
+        "title": "EvidenceRecord"
+      },
+      "EvidenceType": {
+        "type": "string",
+        "enum": [
+          "TRANSACTION",
+          "CALL",
+          "SIM",
+          "DEVICE",
+          "PERSON",
+          "IP",
+          "LOCATION"
+        ],
+        "title": "EvidenceType"
+      },
       "Finding": {
         "properties": {
           "id": {
@@ -1136,6 +1203,14 @@
           },
           "meta": {
             "$ref": "#/components/schemas/InvestigationMeta"
+          },
+          "evidence": {
+            "items": {
+              "$ref": "#/components/schemas/EvidenceRecord"
+            },
+            "type": "array",
+            "title": "Evidence",
+            "default": []
           }
         },
         "type": "object",

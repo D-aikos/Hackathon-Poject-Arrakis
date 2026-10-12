@@ -1,4 +1,12 @@
 import asyncio
+import sys
+from pathlib import Path
+
+# Add project root to sys.path so the script can be executed standalone
+project_root = Path(__file__).resolve().parent.parent.parent
+if str(project_root) not in sys.path:
+    sys.path.insert(0, str(project_root))
+
 from src.backend.app.core.config import settings
 
 try:
@@ -18,7 +26,7 @@ async def test_gemini():
         
     client = genai.Client(api_key=settings.GEMINI_API_KEY)
     
-    model_name = settings.GEMINI_MODEL or "gemini-2.5-flash"
+    model_name = settings.GEMINI_MODEL or "gemini-3.8-flash"
     print(f"\n--- Testing Gemini connection with model {model_name} ---")
     
     try:

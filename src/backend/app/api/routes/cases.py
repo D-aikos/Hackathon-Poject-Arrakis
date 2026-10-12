@@ -52,19 +52,22 @@ def create_demo_case():
     
     # Load demo evidence data
     import os
+    from pathlib import Path
     from src.backend.app.ingestion.parser import CSVParser
     
-    demo_dir = os.path.join("src", "demo-data", "jamtara")
-    if os.path.exists(demo_dir):
+    root_dir = Path(__file__).resolve().parent.parent.parent.parent
+    demo_dir = root_dir / "src" / "demo-data" / "jamtara"
+    if not demo_dir.exists():
+        demo_dir = Path("src/demo-data/jamtara")
+        
+    if demo_dir.exists():
         parser = CSVParser()
         all_records = []
-        for filename in os.listdir(demo_dir):
-            if filename.endswith(".csv"):
-                file_path = os.path.join(demo_dir, filename)
-                with open(file_path, "rb") as f:
-                    content = f.read()
-                records = parser.parse_file(content, filename)
-                all_records.extend(records)
+        for file_path in demo_dir.glob("*.csv"):
+            with open(file_path, "rb") as f:
+                content = f.read()
+            records = parser.parse_file(content, file_path.name)
+            all_records.extend(records)
         if all_records:
             repo.save_records(case.case_id, all_records)
             
