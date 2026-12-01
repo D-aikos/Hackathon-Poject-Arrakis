@@ -10,8 +10,7 @@ An automated, AI-powered forensic threat intelligence platform that ingests frag
 |---|---|
 | **Team Name** | ATREIDES |
 | **Track** | AI |
-| **Team Lead** | Dhaval — dhaval.btmtcs1242911@nfsu.ac.in |
-| **Members** | Abhinav, Dheemanath, Tanmay, Dhaval |
+| **Members** | Abhinav(Abhinavark), Dhaval(balck&white), Dheemanath(D-aikos), Tanmay(TanyLab) |
 
 ---
 
